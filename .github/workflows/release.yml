@@ -9,39 +9,14 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     runs-on: macos-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Build Android
-        run: ./android/build_android.sh
-
-      - name: Build macOS
-        run: |
-          ./macos/build_macos.sh
-          ditto -c -k --sequesterRsrc --keepParent dist/macos/笑笑音乐.app dist/macos/笑笑音乐.app.zip
-
-      - name: Build iOS unsigned package
-        run: ./ios/build_ios.sh
-
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           body_path: RELEASE.md
-          files: |
-            dist/android/xiaoxiao-music.apk
-            dist/macos/笑笑音乐.app.zip
-            dist/ios/xiaoxiao-music-ios-unsigned.ipa
-            dist/ios/笑笑音乐-ios.app.zip

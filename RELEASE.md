@@ -9,6 +9,7 @@
 - 播放器顶部歌曲名和歌曲信息同一行展示。
 - 歌单折叠态固定三行摘要：歌名、歌手与简略信息、状态标签，并与封面高度对齐。
 - 应用图标更新为翠绿色笑脸音乐符号融合设计，使用简笔线条和轻质感纹理。
+- 歌单导入/导出改为精简共享格式，保留远程播放/下载地址和歌词来源地址，不包含本机文件路径。
 - Android、macOS、iOS 版本号同步到 1.3.5。
 
 ## 已包含功能
@@ -21,16 +22,11 @@
 - 封面展示、已下载标记、歌词匹配、本地歌词缓存和逐字歌词。
 - macOS 极简模式窗口缩放，Android/iOS 保持同一播放器界面。
 
-## 下载
+## 发布内容
 
-- `xiaoxiao-music.apk`：Android APK
-- `笑笑音乐.app.zip`：macOS App
-- `xiaoxiao-music-ios-unsigned.ipa`：iOS 未签名 IPA
-- `笑笑音乐-ios.app.zip`：iOS App bundle 压缩包
+GitHub Release 只发布源码包和更新说明。安装包、签名包、描述文件和 App Store 上传产物只在本机生成，不作为公开附件发布。
 
 ## 注意
-
-iOS 产物未签名，不能直接安装到真机。真机测试、TestFlight 或 App Store 分发需要使用 Apple Developer Team 和有效 Provisioning Profile 重新签名。
 
 App Store Connect 上传包通过本机 `scripts/build_app_store_packages.sh` 生成，不作为 GitHub Release 附件发布，避免把本机描述文件随公开产物分发。
 

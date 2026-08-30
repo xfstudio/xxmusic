@@ -45,6 +45,37 @@ need_env "$MAC_PROFILE_PATH" XXMUSIC_MAC_PROFILE_PATH
 
 mkdir -p "$OUT_DIR" "$SIGNING_DIR"
 
+set_plist_string() {
+  local plist="$1"
+  local key="$2"
+  local value="$3"
+  /usr/libexec/PlistBuddy -c "Set :$key $value" "$plist" 2>/dev/null \
+    || /usr/libexec/PlistBuddy -c "Add :$key string $value" "$plist"
+}
+
+stamp_manual_ios_info_plist() {
+  local plist="$1"
+  local xcode_version xcode_build dtxcode ios_sdk_version ios_sdk_build os_build
+  xcode_version="$(/usr/bin/xcodebuild -version | awk '/^Xcode /{print $2}')"
+  xcode_build="$(/usr/bin/xcodebuild -version | awk '/^Build version/{print $3}')"
+  ios_sdk_version="$(/usr/bin/xcrun --sdk iphoneos --show-sdk-version)"
+  ios_sdk_build="$(/usr/bin/xcrun --sdk iphoneos --show-sdk-build-version)"
+  os_build="$(/usr/bin/sw_vers -buildVersion)"
+
+  IFS=. read -r xcode_major xcode_minor xcode_patch <<< "$xcode_version"
+  dtxcode="${xcode_major:-0}${xcode_minor:-0}${xcode_patch:-0}"
+
+  set_plist_string "$plist" BuildMachineOSBuild "$os_build"
+  set_plist_string "$plist" DTCompiler com.apple.compilers.llvm.clang.1_0
+  set_plist_string "$plist" DTPlatformBuild "$ios_sdk_build"
+  set_plist_string "$plist" DTPlatformName iphoneos
+  set_plist_string "$plist" DTPlatformVersion "$ios_sdk_version"
+  set_plist_string "$plist" DTSDKBuild "$ios_sdk_build"
+  set_plist_string "$plist" DTSDKName "iphoneos$ios_sdk_version"
+  set_plist_string "$plist" DTXcode "$dtxcode"
+  set_plist_string "$plist" DTXcodeBuild "$xcode_build"
+}
+
 resolve_ios_profile_path() {
   if [[ -f "$IOS_PROFILE_PATH" ]]; then
     return
@@ -71,12 +102,14 @@ resolve_ios_profile_path() {
 }
 
 can_archive_ios_with_xcode() {
-  /usr/bin/xcodebuild \
+  local destinations
+  destinations="$(/usr/bin/xcodebuild \
     -project "$ROOT_DIR/ios/XiaoXiaoMusic.xcodeproj" \
     -scheme XiaoXiaoMusic \
     -configuration Release \
-    -destination "generic/platform=iOS" \
-    -showBuildSettings >/dev/null 2>&1
+    -showdestinations 2>&1 || true)"
+  [[ "$destinations" == *"generic/platform:iOS"* ]] \
+    && [[ "$destinations" != *"iOS "*"is not installed"* ]]
 }
 
 build_ios_with_xcode() {
@@ -136,6 +169,7 @@ build_ios_manually() {
   mkdir -p "$IOS_MANUAL_WORK/Payload"
   cp -R "$ROOT_DIR/dist/ios/笑笑音乐-ios.app" "$app"
   cp "$IOS_PROFILE_PATH" "$app/embedded.mobileprovision"
+  stamp_manual_ios_info_plist "$app/Info.plist"
   /usr/bin/security cms -D -i "$IOS_PROFILE_PATH" > "$profile_plist"
   /usr/libexec/PlistBuddy -x -c "Print :Entitlements" "$profile_plist" > "$entitlements"
   chmod 600 "$profile_plist" "$entitlements"
