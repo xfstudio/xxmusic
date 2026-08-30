@@ -16,6 +16,34 @@
 - 支持 URL：https://github.com/xfstudio/xxmusic/issues
 - 隐私政策 URL：https://github.com/xfstudio/xxmusic/blob/main/PRIVACY.md
 
+## 2026-08-30 提交准备状态
+
+- iOS 构建：build 10 已上传并通过 App Store Connect 处理。
+- macOS 构建：build 10 已上传并通过 App Store Connect 处理。
+- App 名称：已设置为「笑笑音乐」。
+- 主分类：已设置为 Music。
+- 年龄分级：已按无受限内容提交，当前为 4+。
+- 内容权利声明：已按本次提交资料设置为不使用第三方内容。
+- 构建加密声明：已设置为不使用非豁免加密。
+- 定价：已创建免费价格日程。
+- 截图：已上传 iPhone 6.5、iPad Pro 12.9 和 macOS 桌面截图，后台处理状态为 COMPLETE。
+- 审核联系资料：邮箱已由账号操作人员提供；App Store Connect 还要求提供带国家码的联系电话，未写入仓库。
+- 隐私数据用途：用户声明为无；公开 App Store Connect API 不提供该项写入接口，需要在 App Store Connect 网页端发布隐私问卷。
+
+## 截图资源
+
+- iPhone 6.5：`dist/app-store/screenshots/iphone-6-5-01-full.png`
+- iPhone 6.5：`dist/app-store/screenshots/iphone-6-5-02-queue.png`
+- iPhone 6.5：`dist/app-store/screenshots/iphone-6-5-03-minimal.png`
+- iPad Pro 12.9：`dist/app-store/screenshots/ipad-12-9-01-full.png`
+- macOS 桌面：`dist/app-store/screenshots/macos-01-full.png`
+
+## 自动化脚本
+
+`scripts/app_store_connect_submission.py` 用于通过 App Store Connect API 补齐可自动写入的后台字段、上传截图、创建免费价格日程，并在资料齐全后把 iOS/macOS 版本加入审核草稿与提交审核。
+
+脚本不包含任何密钥、令牌、审核联系邮箱或私钥路径；这些信息需要运行时通过参数传入。
+
 ## 副标题
 
 批量搜索播放下载工具
@@ -58,7 +86,8 @@
 - 是否拥有或已取得第三方音乐搜索、播放、下载和歌词内容的合法授权。
 - App 隐私标签中是否将第三方服务收到的搜索关键词、歌曲信息、IP 地址等申报为收集数据。
 - App 隐私标签中是否需要披露用户主动分享歌单时包含的歌曲信息和远程 URL。
-- 年龄分级问卷。
-- 加密出口合规问卷。
-- 版权/内容权利相关说明。
+- 年龄分级问卷：本次按「不限 / 无受限内容」处理。
+- 加密出口合规问卷：本次按「通用 / 不使用非豁免加密」处理。
+- 版权/内容权利相关说明：本次按「无」处理。
+- App Store 审核联系电话：需要带国家码的有效电话号码。
 - 付费 App 协议过期提示是否需要账号持有人处理。
