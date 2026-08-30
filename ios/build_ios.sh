@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+IOS_DIR="$ROOT_DIR/ios"
+BUILD_DIR="$ROOT_DIR/dist/ios-build"
+OUT_DIR="$ROOT_DIR/dist/ios"
+RESOURCE_DIR="$IOS_DIR/Resources"
+ICON_DIR="$IOS_DIR/Assets.xcassets/AppIcon.appiconset"
+APP_OUT="$OUT_DIR/笑笑音乐-ios.app"
+EXECUTABLE="$APP_OUT/XiaoXiaoMusic"
+IPA_OUT="$OUT_DIR/xiaoxiao-music-ios-unsigned.ipa"
+ZIP_OUT="$OUT_DIR/笑笑音乐-ios.app.zip"
+
+rm -rf "$BUILD_DIR" "$OUT_DIR"
+mkdir -p "$BUILD_DIR" "$OUT_DIR" "$RESOURCE_DIR" "$ICON_DIR" "$APP_OUT"
+
+cp "$ROOT_DIR/shared/index.html" "$RESOURCE_DIR/index.html"
+
+SOURCE_ICONSET="$BUILD_DIR/XiaoXiaoMusic.iconset"
+/usr/bin/swift "$ROOT_DIR/macos/IconGenerator.swift" "$SOURCE_ICONSET"
+SOURCE_ICON="$SOURCE_ICONSET/icon_512x512@2x.png"
+
+while IFS=: read -r name pixels; do
+  [[ -z "$name" ]] && continue
+  /usr/bin/sips -s format png -z "$pixels" "$pixels" "$SOURCE_ICON" --out "$ICON_DIR/$name" >/dev/null
+done <<'ICONS'
+Icon-App-20x20@1x.png:20
+Icon-App-20x20@2x.png:40
+Icon-App-20x20@3x.png:60
+Icon-App-29x29@1x.png:29
+Icon-App-29x29@2x.png:58
+Icon-App-29x29@3x.png:87
+Icon-App-40x40@1x.png:40
+Icon-App-40x40@2x.png:80
+Icon-App-40x40@3x.png:120
+Icon-App-60x60@2x.png:120
+Icon-App-60x60@3x.png:180
+Icon-App-76x76@1x.png:76
+Icon-App-76x76@2x.png:152
+Icon-App-83.5x83.5@2x.png:167
+Icon-App-1024x1024@1x.png:1024
+ICONS
+
+/usr/bin/perl \
+  -pe 's/\$\(EXECUTABLE_NAME\)/XiaoXiaoMusic/g; s/\$\(PRODUCT_BUNDLE_IDENTIFIER\)/com.xiaoxiao.music/g' \
+  "$IOS_DIR/Info.plist" > "$APP_OUT/Info.plist"
+cp "$RESOURCE_DIR/index.html" "$APP_OUT/index.html"
+cp "$ICON_DIR"/Icon-App-*.png "$APP_OUT/"
+
+/usr/bin/xcrun --sdk iphoneos swiftc \
+  -parse-as-library \
+  -target arm64-apple-ios14.0 \
+  "$IOS_DIR/MusicBatchSearchApp.swift" \
+  -framework UIKit \
+  -framework WebKit \
+  -o "$EXECUTABLE"
+
+mkdir -p "$OUT_DIR/Payload"
+cp -R "$APP_OUT" "$OUT_DIR/Payload/XiaoXiaoMusic.app"
+(cd "$OUT_DIR" && /usr/bin/zip -qry "$IPA_OUT" Payload)
+rm -rf "$OUT_DIR/Payload"
+/usr/bin/ditto -c -k --sequesterRsrc --keepParent "$APP_OUT" "$ZIP_OUT"
+
+echo "$IPA_OUT"

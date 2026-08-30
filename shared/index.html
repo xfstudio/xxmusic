@@ -1,0 +1,3665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>笑笑音乐</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f4;
+      --panel: #ffffff;
+      --panel-soft: #eef3ef;
+      --ink: #18211c;
+      --muted: #627067;
+      --line: #d7ded7;
+      --accent: #0b7f74;
+      --accent-strong: #075f57;
+      --ok: #1f7a4d;
+      --warn: #b26c1f;
+      --danger: #b53b3b;
+      --note: #f3c74f;
+      --shadow: 0 12px 28px rgba(30, 45, 37, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 36px;
+      padding: 0 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      border-color: #9fb5ad;
+      background: #f7faf8;
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      border-color: var(--accent-strong);
+      background: var(--accent-strong);
+    }
+
+    button.danger {
+      color: var(--danger);
+    }
+
+    button.active {
+      border-color: var(--accent);
+      color: var(--accent-strong);
+      background: #edf8f6;
+    }
+
+    .icon-button {
+      width: 36px;
+      min-width: 36px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0;
+      line-height: 1;
+    }
+
+    .icon-button::before {
+      content: attr(data-icon);
+      font-size: 16px;
+      font-weight: 760;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: default;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+    }
+
+    body.minimal-mode .app {
+      display: block;
+    }
+
+    body.minimal-mode header,
+    body.minimal-mode .search-band,
+    body.minimal-mode main,
+    body.minimal-mode .status-inner {
+      display: none;
+    }
+
+    header {
+      padding: 18px max(18px, env(safe-area-inset-left)) 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, .86);
+      backdrop-filter: blur(18px);
+      position: relative;
+      z-index: 5;
+    }
+
+    .topline {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+      font-weight: 720;
+    }
+
+    .summary {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary span {
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .search-band {
+      padding: 16px max(18px, env(safe-area-inset-left));
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfa;
+    }
+
+    .search-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      margin-bottom: 7px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      max-height: 180px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(11, 127, 116, .14);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(86px, 1fr));
+      gap: 8px;
+      min-width: 280px;
+    }
+
+    .controls select,
+    .controls input {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 0 10px;
+      outline: none;
+      width: 100%;
+    }
+
+    .controls .wide {
+      grid-column: span 2;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px max(18px, env(safe-area-inset-left)) 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(330px, .85fr);
+      gap: 16px;
+    }
+
+    section {
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel-soft);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 720;
+    }
+
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .playlist-tools {
+      display: grid;
+      grid-template-columns: minmax(150px, 1fr) minmax(120px, .8fr) auto auto auto;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfa;
+    }
+
+    .playlist-tools select,
+    .playlist-tools input {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 0 10px;
+      outline: none;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .list {
+      min-height: 420px;
+      max-height: calc(100vh - 292px);
+      overflow: auto;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 34px 58px minmax(0, 1fr) auto;
+      gap: 10px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+
+    .item.playlist-item {
+      grid-template-columns: 64px minmax(0, 1fr) 42px;
+      grid-template-rows: repeat(3, 20px) auto;
+      column-gap: 10px;
+      row-gap: 2px;
+      align-items: stretch;
+      padding: 10px 10px 10px 12px;
+    }
+
+    .item.current {
+      background: #f0faf5;
+    }
+
+    .item.error {
+      background: #fff8f8;
+    }
+
+    .item:last-child {
+      border-bottom: 0;
+    }
+
+    .check-cell {
+      padding-top: 3px;
+    }
+
+    .cover {
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, #fff8d8, #e5f5f2);
+      color: var(--accent-strong);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-size: 24px;
+      font-weight: 760;
+      flex: 0 0 auto;
+    }
+
+    .playlist-item .cover {
+      grid-row: 1 / span 3;
+      align-self: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 7px;
+      font-size: 20px;
+    }
+
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--accent);
+    }
+
+    .title {
+      font-weight: 680;
+      word-break: break-word;
+    }
+
+    .meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .badges {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      border: 1px solid #ccd7d1;
+      background: #f9fbfa;
+      color: #40534b;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 12px;
+    }
+
+    .badge.ok {
+      color: var(--ok);
+      border-color: rgba(31, 122, 77, .32);
+      background: #f0faf5;
+    }
+
+    .badge.warn {
+      color: var(--warn);
+      border-color: rgba(178, 108, 31, .32);
+      background: #fff7ed;
+    }
+
+    .actions {
+      display: flex;
+      align-items: start;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 240px;
+    }
+
+    .playlist-summary {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      min-width: 0;
+      height: 64px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .playlist-summary .title {
+      flex: 0 1 auto;
+      max-width: 42%;
+      line-height: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .playlist-summary .meta {
+      flex: 1 1 auto;
+      min-width: 64px;
+      margin-top: 0;
+      line-height: 17px;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .playlist-summary .badges {
+      flex: 0 1 auto;
+      margin-top: 0;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      gap: 4px;
+      max-height: 18px;
+    }
+
+    .playlist-summary .badge {
+      flex: 0 0 auto;
+      max-width: 86px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 1px 6px;
+      font-size: 11px;
+      line-height: 14px;
+    }
+
+    .playlist-actions {
+      grid-column: 3;
+      grid-row: 1 / span 3;
+      display: grid;
+      grid-template-rows: repeat(3, 20px);
+      gap: 2px;
+      width: 42px;
+      align-self: center;
+    }
+
+    .playlist-actions button {
+      width: 42px;
+      min-width: 42px;
+      min-height: 20px;
+      height: 20px;
+      padding: 0;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    .song-menu {
+      width: min(230px, 48vw);
+    }
+
+    .song-menu > summary {
+      list-style: none;
+      width: 38px;
+      min-height: 36px;
+      margin-left: auto;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-weight: 760;
+    }
+
+    .song-menu > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .song-menu[open] > summary {
+      border-color: var(--accent);
+      color: var(--accent-strong);
+      background: #edf8f6;
+    }
+
+    .song-menu-panel {
+      margin-top: 8px;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfa;
+    }
+
+    .song-detail {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      word-break: break-word;
+    }
+
+    .song-menu-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .playlist-detail-panel {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+    }
+
+    .empty,
+    .status {
+      padding: 28px 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .status {
+      padding: 10px max(18px, env(safe-area-inset-left)) 12px;
+      min-height: 44px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 12;
+    }
+
+    .status-inner {
+      max-width: 1240px;
+      margin: 8px auto 0;
+    }
+
+    .player-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    .now-cover {
+      width: 78px;
+      height: 78px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, #fff1ac, #dcefea);
+      color: var(--accent-strong);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-size: 34px;
+      font-weight: 780;
+    }
+
+    .now-cover img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .player-main {
+      min-width: 0;
+    }
+
+    .now-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .now-title {
+      font-weight: 720;
+      font-size: 15px;
+      min-height: 21px;
+      word-break: break-word;
+    }
+
+    .now-meta {
+      color: var(--muted);
+      font-size: 13px;
+      min-height: 19px;
+      word-break: break-word;
+    }
+
+    .player-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: flex-end;
+    }
+
+    .player-actions button {
+      width: 36px;
+      min-width: 36px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0;
+      line-height: 1;
+    }
+
+    .player-actions button::before {
+      content: attr(data-icon);
+      font-size: 15px;
+      font-weight: 760;
+    }
+
+    .control-line {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    audio {
+      display: block;
+      width: 100%;
+      height: 38px;
+      margin: 0;
+    }
+
+    .lyrics-panel {
+      margin-top: 9px;
+      min-height: 78px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfa;
+      padding: 8px 12px;
+      overflow: hidden;
+    }
+
+    .lyrics-panel.hidden {
+      display: none;
+    }
+
+    .lyric-line {
+      min-height: 23px;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lyric-line.active {
+      color: var(--ink);
+      font-weight: 720;
+      font-size: 16px;
+    }
+
+    .lyric-word.past,
+    .lyric-word.active {
+      color: var(--accent-strong);
+    }
+
+    .lyric-word.active {
+      background: rgba(243, 199, 79, .38);
+      border-radius: 4px;
+    }
+
+    body.minimal-mode {
+      overflow: hidden;
+    }
+
+    body.minimal-mode .status {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 0;
+      background: linear-gradient(180deg, #fbfcfa, #eef3ef);
+      position: static;
+    }
+
+    body.minimal-mode .player-wrap {
+      width: min(780px, calc(100vw - 32px));
+      grid-template-columns: 108px minmax(0, 1fr);
+      position: fixed;
+      left: var(--dock-left, 50%);
+      top: var(--dock-top, 50%);
+      z-index: 20;
+      margin: 0;
+      padding: 14px;
+      border: 1px solid rgba(215, 222, 215, .96);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 16px 48px rgba(30, 45, 37, .16);
+      backdrop-filter: blur(18px);
+      cursor: grab;
+      touch-action: none;
+      transform: translate(0, 0);
+    }
+
+    body.minimal-mode .now-cover {
+      width: 108px;
+      height: 108px;
+    }
+
+    body.minimal-mode .lyrics-panel {
+      min-height: 108px;
+    }
+
+    body.minimal-mode .now-line {
+      display: grid;
+      grid-template-columns: 1fr;
+      margin-bottom: 8px;
+    }
+
+    body.minimal-mode .control-line {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+
+    body.minimal-mode audio {
+      min-width: 150px;
+      flex: 1 1 auto;
+    }
+
+    body.minimal-mode .player-actions {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0;
+      width: min(760px, calc(100vw - 30px));
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
+    }
+
+    dialog::backdrop {
+      background: rgba(24, 33, 28, .35);
+    }
+
+    .dialog-body {
+      padding: 14px;
+    }
+
+    .dialog-body textarea {
+      min-height: 260px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .queue-list {
+      max-height: min(520px, calc(100vh - 190px));
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .queue-item {
+      display: grid;
+      grid-template-columns: 34px 48px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .queue-item:last-child {
+      border-bottom: 0;
+    }
+
+    .queue-item.current {
+      background: #f0faf5;
+    }
+
+    .queue-index {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .queue-cover {
+      width: 48px;
+      height: 48px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, #fff8d8, #e5f5f2);
+      color: var(--accent-strong);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-size: 20px;
+      font-weight: 760;
+    }
+
+    .queue-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .queue-info {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .queue-info .title {
+      flex: 0 1 auto;
+      max-width: 40%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .queue-info .meta {
+      flex: 1 1 auto;
+      min-width: 60px;
+      margin-top: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .queue-info .badges {
+      flex: 0 1 auto;
+      margin-top: 0;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      gap: 4px;
+    }
+
+    .share-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    #shareQr {
+      width: 220px;
+      height: 220px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .share-copy {
+      min-width: 0;
+    }
+
+    .share-copy textarea {
+      min-height: 220px;
+    }
+
+    .share-hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .topline,
+      .search-inner {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        min-width: 0;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .list {
+        max-height: none;
+      }
+
+      .playlist-tools {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .player-wrap {
+        grid-template-columns: 64px minmax(0, 1fr);
+      }
+
+      .now-cover {
+        width: 64px;
+        height: 64px;
+      }
+
+      .now-line {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .player-actions {
+        justify-content: flex-start;
+      }
+
+      .control-line {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .section-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .tools {
+        justify-content: flex-start;
+      }
+
+      .item {
+        grid-template-columns: 1fr;
+      }
+
+      .item.playlist-item {
+        grid-template-columns: 58px minmax(0, 1fr) 42px;
+      }
+
+      .check-cell {
+        padding-top: 0;
+      }
+
+      .actions {
+        justify-content: flex-start;
+        max-width: none;
+      }
+
+      .cover {
+        width: 64px;
+        height: 64px;
+      }
+
+      .playlist-item .cover {
+        width: 58px;
+        height: 58px;
+      }
+
+      .playlist-summary {
+        height: 58px;
+        gap: 6px;
+      }
+
+      .playlist-summary .title {
+        max-width: 44%;
+      }
+
+      .playlist-actions {
+        height: 58px;
+        grid-template-rows: repeat(3, 18px);
+      }
+
+      .playlist-actions button {
+        height: 18px;
+        min-height: 18px;
+        line-height: 16px;
+        font-size: 11px;
+      }
+
+      .playlist-tools {
+        grid-template-columns: 1fr;
+      }
+
+      .player-wrap,
+      body.minimal-mode .player-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      body.minimal-mode .control-line {
+        gap: 6px;
+      }
+
+      .player-actions button,
+      body.minimal-mode .player-actions button {
+        width: 32px;
+        min-width: 32px;
+      }
+
+      .song-menu {
+        width: min(220px, 64vw);
+      }
+
+      .queue-item,
+      .share-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .queue-info {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .queue-info .title,
+      .queue-info .meta {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="status">
+      <div id="playerDock" class="player-wrap">
+        <div id="nowCover" class="now-cover">♪</div>
+        <div class="player-main">
+          <div class="now-line">
+            <div>
+              <div id="nowTitle" class="now-title">未播放</div>
+              <div id="nowMeta" class="now-meta">队列为空</div>
+            </div>
+          </div>
+          <div class="control-line">
+            <audio id="player" controls preload="none"></audio>
+            <div class="player-actions">
+              <button id="previousButton" data-icon="⏮" title="上一首">上一首</button>
+              <button id="nextButton" data-icon="⏭" title="下一首">下一首</button>
+              <button id="queueViewButton" data-icon="☰" title="查看播放队列">播放队列</button>
+              <button id="loopButton" data-icon="↻" title="循环">循环关</button>
+              <button id="lyricsToggleButton" data-icon="字" title="逐字歌词">逐字词开</button>
+              <button id="rematchLyricsButton" data-icon="⇄" title="重新匹配歌词">重新匹配歌词</button>
+              <button id="minimalButton" data-icon="◱" title="极简模式">极简</button>
+            </div>
+          </div>
+          <div id="lyricsPanel" class="lyrics-panel hidden"></div>
+        </div>
+      </div>
+      <div class="status-inner" id="statusText">就绪</div>
+    </div>
+
+    <header>
+      <div class="topline">
+        <h1>笑笑音乐</h1>
+        <div class="summary">
+          <span id="resultCount">结果 0</span>
+          <span id="selectedCount">已选 0</span>
+          <span id="playlistCount">歌单 1</span>
+          <span id="queueCount">队列 0</span>
+          <span id="downloadedCount">已下载 0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="search-band">
+      <div class="search-inner">
+        <div>
+          <label for="keywords">批量关键词</label>
+          <textarea id="keywords" spellcheck="false" placeholder="每行一个关键词，例如：&#10;周杰伦 晴天&#10;孙燕姿 遇见"></textarea>
+        </div>
+        <div class="controls">
+          <div>
+            <label for="limit">每个关键词</label>
+            <select id="limit">
+              <option value="1">1 首</option>
+              <option value="5">5 首</option>
+              <option value="10" selected>10 首</option>
+              <option value="20">20 首</option>
+            </select>
+          </div>
+          <div>
+            <label for="format">音频格式</label>
+            <select id="format">
+              <option value="mp3" selected>MP3</option>
+              <option value="aac">AAC</option>
+              <option value="flac">FLAC</option>
+            </select>
+          </div>
+          <button id="searchButton" class="primary wide">搜索</button>
+          <button id="clearButton" class="wide">清空结果</button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section>
+        <div class="section-head">
+          <h2>搜索结果</h2>
+          <div class="tools">
+            <button id="toggleSelectButton">全选</button>
+            <button id="addSelectedButton">加入歌单</button>
+            <button id="queueSelectedButton">加入队列</button>
+            <button id="loopSelectedButton">循环选中</button>
+            <button id="downloadSelectedButton">下载选中</button>
+            <button id="addAllButton">全部加入</button>
+          </div>
+        </div>
+        <div id="results" class="list">
+          <div class="empty">输入一个或多个关键词后开始搜索。</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>本地歌单</h2>
+          <div class="tools">
+            <button id="playAllPlaylistButton">播放全部</button>
+            <button id="queuePlaylistButton">加入队列</button>
+            <button id="sharePlaylistButton">分享二维码</button>
+            <button id="exportButton">导出</button>
+            <button id="clearPlaylistButton" class="danger">清空当前</button>
+          </div>
+        </div>
+        <div class="playlist-tools">
+          <select id="playlistSelect" aria-label="当前歌单"></select>
+          <input id="playlistName" maxlength="24" placeholder="歌单名称">
+          <button id="newPlaylistButton">新建</button>
+          <button id="renamePlaylistButton">改名</button>
+          <button id="deletePlaylistButton" class="danger">删除</button>
+        </div>
+        <div id="playlist" class="list">
+          <div class="empty">歌单为空。</div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <dialog id="exportDialog">
+    <div class="section-head">
+      <h2>歌单数据</h2>
+      <div class="tools">
+        <button id="copyExportButton">复制</button>
+        <button id="closeExportButton">关闭</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <textarea id="exportText" readonly></textarea>
+    </div>
+  </dialog>
+
+  <dialog id="queueDialog">
+    <div class="section-head">
+      <h2>播放队列</h2>
+      <div class="tools">
+        <button id="closeQueueButton">关闭</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <div id="queueList" class="queue-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="shareDialog">
+    <div class="section-head">
+      <h2>二维码分享</h2>
+      <div class="tools">
+        <button id="copyShareButton">复制内容</button>
+        <button id="closeShareButton">关闭</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <div class="share-layout">
+        <canvas id="shareQr" width="220" height="220"></canvas>
+        <div class="share-copy">
+          <textarea id="shareText" readonly></textarea>
+          <div id="shareHint" class="share-hint"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEYS = {
+      playlists: 'xiaoxiao.playlists',
+      activePlaylist: 'xiaoxiao.activePlaylist',
+      downloaded: 'xiaoxiao.downloaded',
+      lyrics: 'xiaoxiao.lyrics',
+      settings: 'xiaoxiao.settings'
+    };
+    const MIN_DOWNLOAD_BYTES = 200 * 1024;
+
+    const library = loadLibrary();
+    const settings = loadSettings();
+    const state = {
+      results: [],
+      playlists: library.playlists,
+      activePlaylistId: library.activePlaylistId,
+      downloaded: loadDownloaded(),
+      storedLyrics: loadStoredLyrics(),
+      selectedResults: new Set(),
+      downloading: new Set(),
+      urlCache: {},
+      probeCache: {},
+      queue: [],
+      queueIndex: -1,
+      queueLoop: Boolean(settings.queueLoop),
+      currentSong: null,
+      lyricsEnabled: settings.lyricsEnabled !== false,
+      minimalMode: Boolean(settings.minimalMode),
+      playerDock: sanitizeDock(settings.playerDock),
+      lyricsCache: {},
+      activeLyrics: null,
+      lyricRenderKey: '',
+      busy: false
+    };
+
+    const els = {
+      keywords: document.getElementById('keywords'),
+      limit: document.getElementById('limit'),
+      format: document.getElementById('format'),
+      searchButton: document.getElementById('searchButton'),
+      clearButton: document.getElementById('clearButton'),
+      toggleSelectButton: document.getElementById('toggleSelectButton'),
+      addSelectedButton: document.getElementById('addSelectedButton'),
+      queueSelectedButton: document.getElementById('queueSelectedButton'),
+      loopSelectedButton: document.getElementById('loopSelectedButton'),
+      downloadSelectedButton: document.getElementById('downloadSelectedButton'),
+      addAllButton: document.getElementById('addAllButton'),
+      results: document.getElementById('results'),
+      playlist: document.getElementById('playlist'),
+      resultCount: document.getElementById('resultCount'),
+      selectedCount: document.getElementById('selectedCount'),
+      playlistCount: document.getElementById('playlistCount'),
+      queueCount: document.getElementById('queueCount'),
+      downloadedCount: document.getElementById('downloadedCount'),
+      statusText: document.getElementById('statusText'),
+      player: document.getElementById('player'),
+      playerDock: document.getElementById('playerDock'),
+      nowCover: document.getElementById('nowCover'),
+      nowTitle: document.getElementById('nowTitle'),
+      nowMeta: document.getElementById('nowMeta'),
+      previousButton: document.getElementById('previousButton'),
+      nextButton: document.getElementById('nextButton'),
+      queueViewButton: document.getElementById('queueViewButton'),
+      loopButton: document.getElementById('loopButton'),
+      lyricsToggleButton: document.getElementById('lyricsToggleButton'),
+      rematchLyricsButton: document.getElementById('rematchLyricsButton'),
+      minimalButton: document.getElementById('minimalButton'),
+      lyricsPanel: document.getElementById('lyricsPanel'),
+      playlistSelect: document.getElementById('playlistSelect'),
+      playlistName: document.getElementById('playlistName'),
+      newPlaylistButton: document.getElementById('newPlaylistButton'),
+      renamePlaylistButton: document.getElementById('renamePlaylistButton'),
+      deletePlaylistButton: document.getElementById('deletePlaylistButton'),
+      playAllPlaylistButton: document.getElementById('playAllPlaylistButton'),
+      queuePlaylistButton: document.getElementById('queuePlaylistButton'),
+      sharePlaylistButton: document.getElementById('sharePlaylistButton'),
+      exportButton: document.getElementById('exportButton'),
+      clearPlaylistButton: document.getElementById('clearPlaylistButton'),
+      exportDialog: document.getElementById('exportDialog'),
+      exportText: document.getElementById('exportText'),
+      copyExportButton: document.getElementById('copyExportButton'),
+      closeExportButton: document.getElementById('closeExportButton'),
+      queueDialog: document.getElementById('queueDialog'),
+      queueList: document.getElementById('queueList'),
+      closeQueueButton: document.getElementById('closeQueueButton'),
+      shareDialog: document.getElementById('shareDialog'),
+      shareQr: document.getElementById('shareQr'),
+      shareText: document.getElementById('shareText'),
+      shareHint: document.getElementById('shareHint'),
+      copyShareButton: document.getElementById('copyShareButton'),
+      closeShareButton: document.getElementById('closeShareButton')
+    };
+
+    const pendingNativeRequests = new Map();
+    const pendingNativeDownloads = new Map();
+    const pendingNativeProbes = new Map();
+    let nativeRequestId = 1;
+
+    window.NativeFetchResult = function nativeFetchResult(id, ok, payload) {
+      const pending = pendingNativeRequests.get(String(id));
+      if (!pending) return;
+      pendingNativeRequests.delete(String(id));
+      ok ? pending.resolve(payload) : pending.reject(new Error(payload || '请求失败'));
+    };
+
+    window.NativeDownloadResult = function nativeDownloadResult(id, ok, payload) {
+      const pending = pendingNativeDownloads.get(String(id));
+      if (!pending) return;
+      pendingNativeDownloads.delete(String(id));
+      ok ? pending.resolve(parseNativeDownloadPayload(payload)) : pending.reject(new Error(payload || '下载失败'));
+    };
+
+    window.NativeProbeResult = function nativeProbeResult(id, ok, payload) {
+      const pending = pendingNativeProbes.get(String(id));
+      if (!pending) return;
+      pendingNativeProbes.delete(String(id));
+      ok ? pending.resolve(parseBridgeJson(payload)) : pending.reject(new Error(payload || '链接检查失败'));
+    };
+
+    els.searchButton.addEventListener('click', runBatchSearch);
+    els.clearButton.addEventListener('click', clearResults);
+    els.toggleSelectButton.addEventListener('click', toggleSelectAllResults);
+    els.addSelectedButton.addEventListener('click', addSelectedToPlaylist);
+    els.queueSelectedButton.addEventListener('click', addSelectedToQueue);
+    els.loopSelectedButton.addEventListener('click', loopSelectedSongs);
+    els.downloadSelectedButton.addEventListener('click', () => downloadSongs(selectedSongs()));
+    els.addAllButton.addEventListener('click', addAllToPlaylist);
+    els.playlistSelect.addEventListener('change', switchPlaylist);
+    els.newPlaylistButton.addEventListener('click', createPlaylist);
+    els.renamePlaylistButton.addEventListener('click', renameActivePlaylist);
+    els.deletePlaylistButton.addEventListener('click', deleteActivePlaylist);
+    els.playAllPlaylistButton.addEventListener('click', playActivePlaylist);
+    els.queuePlaylistButton.addEventListener('click', queueActivePlaylist);
+    els.sharePlaylistButton.addEventListener('click', showPlaylistShare);
+    els.exportButton.addEventListener('click', showExport);
+    els.clearPlaylistButton.addEventListener('click', clearActivePlaylist);
+    els.closeExportButton.addEventListener('click', () => els.exportDialog.close());
+    els.copyExportButton.addEventListener('click', copyExportText);
+    els.closeQueueButton.addEventListener('click', () => els.queueDialog.close());
+    els.copyShareButton.addEventListener('click', copyShareText);
+    els.closeShareButton.addEventListener('click', () => els.shareDialog.close());
+    els.previousButton.addEventListener('click', previousTrack);
+    els.nextButton.addEventListener('click', () => nextTrack(true));
+    els.queueViewButton.addEventListener('click', showQueue);
+    els.loopButton.addEventListener('click', toggleQueueLoop);
+    els.lyricsToggleButton.addEventListener('click', toggleLyrics);
+    els.rematchLyricsButton.addEventListener('click', () => {
+      if (!state.currentSong) {
+        setStatus('还没有正在播放的歌曲');
+        return;
+      }
+      rematchLyrics(state.currentSong).catch(error => setStatus(error.message || '歌词重新匹配失败'));
+    });
+    els.minimalButton.addEventListener('click', toggleMinimalMode);
+    els.player.addEventListener('ended', () => nextTrack(false));
+    els.player.addEventListener('timeupdate', () => renderLyricsFrame());
+    els.player.addEventListener('play', render);
+    els.player.addEventListener('pause', render);
+    els.format.addEventListener('change', () => {
+      state.urlCache = {};
+      state.probeCache = {};
+      setStatus('格式已切换，播放和下载前会重新检查文件');
+    });
+
+    window.setInterval(() => {
+      if (!els.player.paused) renderLyricsFrame();
+    }, 180);
+    window.addEventListener('resize', () => applyDockPosition(true));
+    enablePlayerDockDrag();
+
+    render();
+    notifyNativeWindowMode();
+
+    async function runBatchSearch() {
+      if (state.busy) return;
+      const keywords = parseKeywords(els.keywords.value);
+      if (!keywords.length) {
+        setStatus('请先输入关键词');
+        return;
+      }
+
+      state.busy = true;
+      state.results = [];
+      state.selectedResults.clear();
+      render();
+      setStatus(`正在搜索 ${keywords.length} 个关键词，并检查文件大小...`);
+
+      const limit = Number(els.limit.value || 10);
+      const collected = [];
+      for (let i = 0; i < keywords.length; i += 1) {
+        const keyword = keywords[i];
+        setStatus(`正在搜索：${keyword} (${i + 1}/${keywords.length})`);
+        try {
+          const items = await searchKeyword(keyword, limit);
+          collected.push(...items);
+        } catch (error) {
+          collected.push({
+            id: `error:${keyword}`,
+            title: `搜索失败：${keyword}`,
+            artist: error.message || '请求失败',
+            album: '',
+            duration: '',
+            keyword,
+            error: true
+          });
+        }
+        state.results = dedupeSongs(collected);
+        render();
+      }
+
+      state.busy = false;
+      render();
+      setStatus(`搜索完成，共 ${state.results.filter(item => !item.error).length} 条结果`);
+    }
+
+    async function searchKeyword(keyword, limit) {
+      const requestLimit = Math.min(Math.max(limit * 4, limit + 8), 30);
+      const rawItems = await searchKeywordRaw(keyword, requestLimit);
+      const songs = rawItems.map(item => normalizeSong(item, keyword));
+      const output = [];
+      let skipped = 0;
+
+      for (const song of songs) {
+        if (output.length >= limit) break;
+        try {
+          setStatus(`检查文件：${song.title} - ${song.artist}`);
+          await getPlayableUrl(song);
+          output.push(song);
+        } catch {
+          skipped += 1;
+        }
+      }
+
+      if (!output.length && skipped > 0) {
+        setStatus(`${keyword} 的候选结果未通过文件检查`);
+      }
+      return output;
+    }
+
+    async function searchKeywordRaw(keyword, limit) {
+      const url = new URL('https://search.kuwo.cn/r.s');
+      url.searchParams.set('all', keyword);
+      url.searchParams.set('ft', 'music');
+      url.searchParams.set('itemset', 'web_2013');
+      url.searchParams.set('client', 'kt');
+      url.searchParams.set('vipver', '1');
+      url.searchParams.set('mobi', '1');
+      url.searchParams.set('pn', '0');
+      url.searchParams.set('rn', String(limit));
+      url.searchParams.set('rformat', 'json');
+      url.searchParams.set('encoding', 'utf8');
+
+      const raw = await nativeFetch(url.toString());
+      const parsed = parseKuwoObject(raw);
+      const list = Array.isArray(parsed.abslist) ? parsed.abslist : [];
+      return list;
+    }
+
+    async function playSong(song) {
+      await playFromList([song], 0, false);
+    }
+
+    async function playFromList(songs, index, loop) {
+      const playable = songs.filter(song => song && !song.error && song.musicRid);
+      if (!playable.length) {
+        setStatus('没有可播放的歌曲');
+        return;
+      }
+      state.queue = playable.map(copySong);
+      state.queueIndex = Math.min(Math.max(index || 0, 0), state.queue.length - 1);
+      state.queueLoop = Boolean(loop);
+      saveSettings();
+      render();
+      await playQueueIndex(state.queueIndex);
+    }
+
+    async function playQueueIndex(index) {
+      if (index < 0 || index >= state.queue.length) return;
+      const song = state.queue[index];
+      state.queueIndex = index;
+      state.currentSong = song;
+      state.activeLyrics = null;
+      state.lyricRenderKey = '';
+      render();
+      setStatus(`正在获取播放地址：${song.title}`);
+      try {
+        const url = await getPlayableUrl(song);
+        els.player.src = url;
+        await els.player.play().catch(() => {});
+        setStatus(`正在播放：${song.title} - ${song.artist}`);
+        loadLyricsForSong(song).catch(error => setStatus(error.message || '歌词加载失败'));
+      } catch (error) {
+        setStatus(`${song.title} 无法播放：${error.message || '未知错误'}`);
+        if (state.queue.length > 1) {
+          await nextTrack(false);
+        }
+      }
+      render();
+    }
+
+    async function nextTrack(manual) {
+      if (!state.queue.length) {
+        setStatus('队列为空');
+        return;
+      }
+      const nextIndex = state.queueIndex + 1;
+      if (nextIndex < state.queue.length) {
+        await playQueueIndex(nextIndex);
+        return;
+      }
+      if (state.queueLoop) {
+        await playQueueIndex(0);
+        return;
+      }
+      if (manual) setStatus('已经是最后一首');
+    }
+
+    async function previousTrack() {
+      if (!state.queue.length) {
+        setStatus('队列为空');
+        return;
+      }
+      if (state.queueIndex > 0) {
+        await playQueueIndex(state.queueIndex - 1);
+        return;
+      }
+      if (state.queueLoop) {
+        await playQueueIndex(state.queue.length - 1);
+        return;
+      }
+      setStatus('已经是第一首');
+    }
+
+    function addSongsToQueue(songs, message) {
+      const playable = songs.filter(song => song && !song.error && song.musicRid);
+      if (!playable.length) {
+        setStatus('没有可加入队列的歌曲');
+        return 0;
+      }
+      state.queue.push(...playable.map(copySong));
+      if (state.queueIndex < 0) state.queueIndex = 0;
+      render();
+      setStatus(message || `已加入队列 ${playable.length} 首`);
+      return playable.length;
+    }
+
+    function addSelectedToQueue() {
+      const songs = selectedSongs();
+      if (!songs.length) {
+        setStatus('请先勾选歌曲');
+        return;
+      }
+      addSongsToQueue(songs, `已加入队列 ${songs.length} 首`);
+    }
+
+    function loopSelectedSongs() {
+      const songs = selectedSongs();
+      if (!songs.length) {
+        setStatus('请先勾选歌曲');
+        return;
+      }
+      playFromList(songs, 0, true).catch(error => setStatus(error.message || '播放失败'));
+    }
+
+    function playActivePlaylist() {
+      const tracks = activePlaylist().tracks;
+      playFromList(tracks, 0, state.queueLoop).catch(error => setStatus(error.message || '播放失败'));
+    }
+
+    function queueActivePlaylist() {
+      const tracks = activePlaylist().tracks;
+      addSongsToQueue(tracks, `已加入队列 ${tracks.length} 首`);
+    }
+
+    function toggleQueueLoop() {
+      state.queueLoop = !state.queueLoop;
+      saveSettings();
+      render();
+      setStatus(state.queueLoop ? '队列循环已开启' : '队列循环已关闭');
+    }
+
+    function toggleLyrics() {
+      state.lyricsEnabled = !state.lyricsEnabled;
+      saveSettings();
+      if (!state.lyricsEnabled) {
+        state.activeLyrics = null;
+        state.lyricRenderKey = '';
+      } else if (state.currentSong) {
+        loadLyricsForSong(state.currentSong).catch(error => setStatus(error.message || '歌词加载失败'));
+      }
+      render();
+    }
+
+    function toggleMinimalMode() {
+      state.minimalMode = !state.minimalMode;
+      saveSettings();
+      render();
+      notifyNativeWindowMode();
+      window.requestAnimationFrame(() => applyDockPosition(true));
+    }
+
+    async function downloadSongs(songs) {
+      const targets = songs.filter(song => song && !song.error && song.musicRid);
+      if (!targets.length) {
+        setStatus('没有可下载的歌曲');
+        return;
+      }
+
+      let okCount = 0;
+      let failCount = 0;
+      for (const song of targets) {
+        try {
+          await downloadSong(song);
+          okCount += 1;
+        } catch (error) {
+          failCount += 1;
+          setStatus(`${song.title} 下载失败：${error.message || '未知错误'}`);
+        }
+      }
+      render();
+      setStatus(`下载完成：成功 ${okCount}，失败 ${failCount}`);
+    }
+
+    async function downloadSong(song) {
+      if (state.downloading.has(song.id)) return;
+      state.downloading.add(song.id);
+      render();
+      setStatus(`正在准备下载：${song.title}`);
+      try {
+        const url = await getPlayableUrl(song);
+        const filename = makeFileName(song, extensionForDownload(url));
+        const result = await nativeDownload(url, filename);
+        ensureDownloadSize(result);
+        markDownloaded(song, result.path || result.localUri || filename);
+        setStatus(`已下载：${song.title}`);
+      } finally {
+        state.downloading.delete(song.id);
+        render();
+      }
+    }
+
+    async function getPlayableUrl(song) {
+      const format = els.format.value || 'mp3';
+      const cacheKey = `${song.id}:${format}`;
+      if (state.urlCache[cacheKey]) {
+        await verifyPlayableUrl(state.urlCache[cacheKey], song);
+        return state.urlCache[cacheKey];
+      }
+
+      const url = new URL('https://antiserver.kuwo.cn/anti.s');
+      url.searchParams.set('type', 'convert_url3');
+      url.searchParams.set('rid', song.musicRid);
+      url.searchParams.set('format', format);
+      url.searchParams.set('response', 'url');
+
+      const raw = await nativeFetch(url.toString());
+      const payload = JSON.parse(raw);
+      if (payload.error) throw new Error(payload.error);
+      if (!payload.url) throw new Error(payload.msg || '没有可用播放地址');
+      await verifyPlayableUrl(payload.url, song);
+      state.urlCache[cacheKey] = payload.url;
+      song.playUrl = payload.url;
+      song.checkedFormat = format;
+      return payload.url;
+    }
+
+    async function verifyPlayableUrl(url, song) {
+      if (!url) throw new Error('没有可用播放地址');
+      const cached = state.probeCache[url];
+      const probe = cached || await nativeProbe(url);
+      state.probeCache[url] = probe;
+      if (probe && probe.ok === false) {
+        throw new Error(probe.error || '链接检查失败');
+      }
+      const size = finalDownloadSize(probe);
+      const sampleBytes = Number(probe.sampleBytes || 0);
+      const complete = Boolean(probe.complete);
+      if (size > 0 && size < MIN_DOWNLOAD_BYTES) {
+        throw new Error('文件小于 200K，已过滤');
+      }
+      if (complete && sampleBytes > 0 && sampleBytes < MIN_DOWNLOAD_BYTES) {
+        throw new Error('文件小于 200K，已过滤');
+      }
+      if (song) {
+        song.fileBytes = size || (sampleBytes >= MIN_DOWNLOAD_BYTES ? 0 : song.fileBytes || 0);
+      }
+      return probe;
+    }
+
+    function normalizeSong(item, keyword) {
+      const rid = item.MUSICRID || (item.DC_TARGETID ? `MUSIC_${item.DC_TARGETID}` : '');
+      const durationSeconds = Number(item.DURATION) || 0;
+      return {
+        id: rid || `${keyword}:${item.SONGNAME || item.NAME || Math.random()}`,
+        musicRid: rid,
+        title: cleanText(item.SONGNAME || item.NAME || '未命名歌曲'),
+        artist: cleanText(item.ARTIST || item.AARTIST || '未知歌手'),
+        album: cleanText(item.ALBUM || ''),
+        duration: formatDuration(durationSeconds),
+        durationSeconds,
+        keyword,
+        formats: cleanText(item.FORMATS || item.FORMAT || ''),
+        sourceId: cleanText(item.DC_TARGETID || ''),
+        coverUrl: coverUrlFromItem(item),
+        fileBytes: 0,
+        checkedFormat: ''
+      };
+    }
+
+    function parseKuwoObject(raw) {
+      const text = String(raw || '').trim();
+      if (text.startsWith('{') && text.includes('"error"')) {
+        const payload = JSON.parse(text);
+        throw new Error(payload.error || '请求失败');
+      }
+      if (!text.startsWith('{') || !text.includes('abslist')) {
+        throw new Error('搜索接口返回格式异常');
+      }
+      return Function(`"use strict"; return (${text});`)();
+    }
+
+    function parseKeywords(input) {
+      return input
+        .split(/[\n,，;；]+/)
+        .map(item => item.trim())
+        .filter(Boolean)
+        .filter((item, index, arr) => arr.indexOf(item) === index);
+    }
+
+    function dedupeSongs(items) {
+      const seen = new Set();
+      const output = [];
+      for (const item of items) {
+        const key = item.id || `${item.title}:${item.artist}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        output.push(item);
+      }
+      return output;
+    }
+
+    function selectedSongs() {
+      return state.results.filter(song => state.selectedResults.has(song.id) && !song.error);
+    }
+
+    function clearResults() {
+      state.results = [];
+      state.selectedResults.clear();
+      render();
+      setStatus('结果已清空');
+    }
+
+    function toggleSelectAllResults() {
+      const selectable = state.results.filter(song => !song.error);
+      const allSelected = selectable.length > 0 && selectable.every(song => state.selectedResults.has(song.id));
+      state.selectedResults.clear();
+      if (!allSelected) {
+        selectable.forEach(song => state.selectedResults.add(song.id));
+      }
+      render();
+    }
+
+    function addSelectedToPlaylist() {
+      const songs = selectedSongs();
+      if (!songs.length) {
+        setStatus('请先勾选歌曲');
+        return;
+      }
+      const added = addSongsToActivePlaylist(songs);
+      saveLibrary();
+      render();
+      setStatus(`已加入 ${added} 首到 ${activePlaylist().name}`);
+    }
+
+    function addAllToPlaylist() {
+      const songs = state.results.filter(song => !song.error);
+      const added = addSongsToActivePlaylist(songs);
+      saveLibrary();
+      render();
+      setStatus(`已加入 ${added} 首到 ${activePlaylist().name}`);
+    }
+
+    function addSongsToActivePlaylist(songs) {
+      const playlist = activePlaylist();
+      let added = 0;
+      songs.forEach(song => {
+        if (!playlist.tracks.some(track => track.id === song.id)) {
+          playlist.tracks.push(copySong(song));
+          added += 1;
+        }
+      });
+      return added;
+    }
+
+    function removeFromPlaylist(id) {
+      const playlist = activePlaylist();
+      playlist.tracks = playlist.tracks.filter(item => item.id !== id);
+      saveLibrary();
+      render();
+    }
+
+    function switchPlaylist() {
+      state.activePlaylistId = els.playlistSelect.value;
+      saveLibrary();
+      render();
+      setStatus(`当前歌单：${activePlaylist().name}`);
+    }
+
+    function createPlaylist() {
+      const name = cleanPlaylistName(els.playlistName.value) || `歌单 ${state.playlists.length + 1}`;
+      const playlist = {
+        id: `playlist:${Date.now()}:${Math.random().toString(16).slice(2)}`,
+        name,
+        tracks: []
+      };
+      state.playlists.push(playlist);
+      state.activePlaylistId = playlist.id;
+      els.playlistName.value = name;
+      saveLibrary();
+      render();
+      setStatus(`已新建：${name}`);
+    }
+
+    function renameActivePlaylist() {
+      const playlist = activePlaylist();
+      const name = cleanPlaylistName(els.playlistName.value);
+      if (!name) {
+        setStatus('请输入歌单名称');
+        return;
+      }
+      const oldName = playlist.name;
+      playlist.name = name;
+      saveLibrary();
+      render();
+      setStatus(`已改名：${oldName} -> ${name}`);
+    }
+
+    function deleteActivePlaylist() {
+      const playlist = activePlaylist();
+      if (state.playlists.length === 1) {
+        playlist.tracks = [];
+        playlist.name = '默认歌单';
+        saveLibrary();
+        render();
+        setStatus('默认歌单已重置');
+        return;
+      }
+      state.playlists = state.playlists.filter(item => item.id !== playlist.id);
+      state.activePlaylistId = state.playlists[0].id;
+      saveLibrary();
+      render();
+      setStatus(`已删除：${playlist.name}`);
+    }
+
+    function clearActivePlaylist() {
+      const playlist = activePlaylist();
+      playlist.tracks = [];
+      saveLibrary();
+      render();
+      setStatus(`${playlist.name} 已清空`);
+    }
+
+    function activePlaylist() {
+      let playlist = state.playlists.find(item => item.id === state.activePlaylistId);
+      if (!playlist) {
+        playlist = state.playlists[0] || { id: 'default', name: '默认歌单', tracks: [] };
+        state.playlists = [playlist];
+        state.activePlaylistId = playlist.id;
+      }
+      return playlist;
+    }
+
+    function copySong(song) {
+      return {
+        id: song.id,
+        musicRid: song.musicRid,
+        title: song.title,
+        artist: song.artist,
+        album: song.album,
+        duration: song.duration,
+        durationSeconds: Number(song.durationSeconds) || durationToSeconds(song.duration),
+        keyword: song.keyword,
+        formats: song.formats,
+        sourceId: song.sourceId,
+        coverUrl: song.coverUrl || '',
+        fileBytes: Number(song.fileBytes) || 0,
+        checkedFormat: song.checkedFormat || ''
+      };
+    }
+
+    function markDownloaded(song, path) {
+      state.downloaded[song.id] = {
+        id: song.id,
+        title: song.title,
+        artist: song.artist,
+        path,
+        downloadedAt: new Date().toISOString()
+      };
+      saveDownloaded();
+    }
+
+    function ensureDownloadSize(result) {
+      const size = finalDownloadSize(result || {});
+      if (size > 0 && size < MIN_DOWNLOAD_BYTES) {
+        throw new Error('文件小于 200K，已自动删除');
+      }
+    }
+
+    function isDownloaded(song) {
+      return Boolean(song && state.downloaded[song.id]);
+    }
+
+    function hasStoredLyrics(song) {
+      return Boolean(song && state.storedLyrics[lyricCacheKey(song)]);
+    }
+
+    function serializeLyrics(lyrics) {
+      return {
+        source: lyrics.source || '',
+        title: lyrics.title || '',
+        artist: lyrics.artist || '',
+        album: lyrics.album || '',
+        durationSeconds: Number(lyrics.durationSeconds) || 0,
+        sourceId: lyrics.sourceId || '',
+        hasWordTiming: Boolean(lyrics.hasWordTiming),
+        matchedAt: lyrics.matchedAt || new Date().toISOString(),
+        lines: Array.isArray(lyrics.lines) ? lyrics.lines.slice(0, 500).map(line => ({
+          start: Number(line.start) || 0,
+          end: Number(line.end) || 0,
+          text: String(line.text || ''),
+          words: Array.isArray(line.words) ? line.words.slice(0, 220).map(word => ({
+            start: Number(word.start) || 0,
+            end: Number(word.end) || 0,
+            text: String(word.text || '')
+          })) : []
+        })) : []
+      };
+    }
+
+    function restoreStoredLyrics(song, lyrics) {
+      return {
+        ...serializeLyrics(lyrics),
+        songId: song.id
+      };
+    }
+
+    function render() {
+      const active = activePlaylist();
+      const selectable = state.results.filter(song => !song.error);
+      const selected = selectedSongs();
+      const allSelected = selectable.length > 0 && selectable.every(song => state.selectedResults.has(song.id));
+
+      els.searchButton.disabled = state.busy;
+      els.toggleSelectButton.disabled = selectable.length === 0;
+      els.toggleSelectButton.textContent = allSelected ? '取消全选' : '全选';
+      els.addSelectedButton.disabled = selected.length === 0;
+      els.queueSelectedButton.disabled = selected.length === 0;
+      els.loopSelectedButton.disabled = selected.length === 0;
+      els.downloadSelectedButton.disabled = selected.length === 0 || state.downloading.size > 0;
+      els.addAllButton.disabled = selectable.length === 0;
+      els.renamePlaylistButton.disabled = state.playlists.length === 0;
+      els.deletePlaylistButton.disabled = state.playlists.length === 0;
+      els.playAllPlaylistButton.disabled = active.tracks.length === 0;
+      els.queuePlaylistButton.disabled = active.tracks.length === 0;
+      els.sharePlaylistButton.disabled = active.tracks.length === 0;
+      els.clearPlaylistButton.disabled = active.tracks.length === 0;
+      els.exportButton.disabled = active.tracks.length === 0;
+      els.previousButton.disabled = state.queue.length === 0;
+      els.nextButton.disabled = state.queue.length === 0;
+      els.queueViewButton.classList.toggle('active', state.queue.length > 0);
+      els.loopButton.textContent = state.queueLoop ? '循环开' : '循环关';
+      els.loopButton.classList.toggle('active', state.queueLoop);
+      els.lyricsToggleButton.textContent = state.lyricsEnabled ? '逐字词开' : '逐字词关';
+      els.lyricsToggleButton.classList.toggle('active', state.lyricsEnabled);
+      els.rematchLyricsButton.disabled = !state.currentSong;
+      els.rematchLyricsButton.classList.toggle('active', Boolean(state.currentSong && hasStoredLyrics(state.currentSong)));
+      els.minimalButton.textContent = state.minimalMode ? '完整' : '极简';
+      els.minimalButton.title = state.minimalMode ? '回到完整模式' : '极简模式';
+      els.minimalButton.classList.toggle('active', state.minimalMode);
+
+      els.resultCount.textContent = `结果 ${selectable.length}`;
+      els.selectedCount.textContent = `已选 ${selected.length}`;
+      els.playlistCount.textContent = `歌单 ${state.playlists.length}`;
+      els.queueCount.textContent = `队列 ${state.queue.length}`;
+      els.downloadedCount.textContent = `已下载 ${Object.keys(state.downloaded).length}`;
+      document.body.classList.toggle('minimal-mode', state.minimalMode);
+      applyDockPosition();
+
+      renderPlaylistOptions();
+      if (document.activeElement !== els.playlistName) {
+        els.playlistName.value = active.name;
+      }
+      renderList(els.results, state.results, 'result');
+      renderList(els.playlist, active.tracks, 'playlist');
+      renderPlayer();
+      renderLyricsFrame();
+      if (els.queueDialog.open) renderQueueList();
+    }
+
+    function renderPlaylistOptions() {
+      const currentValue = els.playlistSelect.value || state.activePlaylistId;
+      els.playlistSelect.innerHTML = '';
+      state.playlists.forEach(playlist => {
+        const option = document.createElement('option');
+        option.value = playlist.id;
+        option.textContent = `${playlist.name} (${playlist.tracks.length})`;
+        els.playlistSelect.appendChild(option);
+      });
+      els.playlistSelect.value = state.playlists.some(item => item.id === currentValue)
+        ? currentValue
+        : state.activePlaylistId;
+    }
+
+    function renderList(container, items, mode) {
+      if (!items.length) {
+        container.innerHTML = `<div class="empty">${mode === 'result' ? '暂无搜索结果。' : '歌单为空。'}</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      for (const [index, song] of items.entries()) {
+        const item = document.createElement('div');
+        item.className = `item ${mode === 'playlist' ? 'playlist-item' : ''} ${song.error ? 'error' : ''} ${isCurrentSong(song) ? 'current' : ''}`;
+
+        if (mode === 'playlist') {
+          const detailPanel = createPlaylistDetailPanel(song, index);
+          item.append(
+            createCover(song, 'cover'),
+            createPlaylistInfo(song),
+            createPlaylistActions(song, index, detailPanel),
+            detailPanel
+          );
+          container.appendChild(item);
+          continue;
+        }
+
+        if (mode === 'result') {
+          const checkCell = document.createElement('div');
+          checkCell.className = 'check-cell';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = state.selectedResults.has(song.id);
+          checkbox.disabled = Boolean(song.error);
+          checkbox.addEventListener('change', () => {
+            checkbox.checked ? state.selectedResults.add(song.id) : state.selectedResults.delete(song.id);
+            render();
+          });
+          checkCell.appendChild(checkbox);
+          item.appendChild(checkCell);
+        }
+
+        item.appendChild(createCover(song, 'cover'));
+
+        const info = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'title';
+        title.textContent = song.title;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = [song.artist, song.album, song.duration].filter(Boolean).join(' · ') || song.keyword;
+        const badges = document.createElement('div');
+        badges.className = 'badges';
+        appendBadge(badges, song.keyword);
+        appendBadge(badges, song.musicRid);
+        if (song.formats) appendBadge(badges, song.formats.split('|').slice(0, 3).join(' / '));
+        if (song.fileBytes) appendBadge(badges, formatBytes(song.fileBytes), 'ok');
+        if (isQueued(song)) appendBadge(badges, '已在队列', 'warn');
+        if (isCurrentSong(song)) appendBadge(badges, '播放中', 'ok');
+        if (hasStoredLyrics(song)) appendBadge(badges, '已匹配歌词', 'ok');
+        if (isDownloaded(song)) appendBadge(badges, '已下载', 'ok');
+        if (state.downloading.has(song.id)) appendBadge(badges, '下载中', 'warn');
+        info.append(title, meta, badges);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        if (!song.error) {
+          const play = document.createElement('button');
+          play.textContent = '播放';
+          play.addEventListener('click', () => {
+            const list = mode === 'playlist' ? activePlaylist().tracks : [song];
+            playFromList(list, mode === 'playlist' ? index : 0, false).catch(error => setStatus(error.message || '播放失败'));
+          });
+          actions.appendChild(play);
+
+          const queue = document.createElement('button');
+          queue.textContent = '入队';
+          queue.addEventListener('click', () => addSongsToQueue([song], `已加入队列：${song.title}`));
+          actions.appendChild(queue);
+
+          const lyrics = document.createElement('button');
+          lyrics.textContent = hasStoredLyrics(song) ? '重配歌词' : '匹配歌词';
+          lyrics.addEventListener('click', () => rematchLyrics(song).catch(error => setStatus(error.message || '歌词匹配失败')));
+          actions.appendChild(lyrics);
+
+          const download = document.createElement('button');
+          download.textContent = state.downloading.has(song.id) ? '下载中' : (isDownloaded(song) ? '重新下载' : '下载');
+          download.disabled = state.downloading.has(song.id);
+          download.addEventListener('click', () => downloadSong(song).catch(error => setStatus(error.message || '下载失败')));
+          actions.appendChild(download);
+        }
+        if (mode === 'result' && !song.error) {
+          const exists = activePlaylist().tracks.some(item => item.id === song.id);
+          const add = document.createElement('button');
+          add.textContent = exists ? '已加入' : '加入歌单';
+          add.disabled = exists;
+          add.addEventListener('click', () => {
+            addSongsToActivePlaylist([song]);
+            saveLibrary();
+            render();
+            setStatus(`已加入：${song.title}`);
+          });
+          actions.appendChild(add);
+        }
+        item.append(info, actions);
+        container.appendChild(item);
+      }
+    }
+
+    function createPlaylistInfo(song) {
+      const info = document.createElement('div');
+      info.className = 'playlist-summary';
+      const title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = song.title;
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = [song.artist, song.duration].filter(Boolean).join(' · ') || song.album || '本地歌单';
+      const badges = document.createElement('div');
+      badges.className = 'badges';
+      if (isCurrentSong(song)) appendBadge(badges, '播放中', 'ok');
+      if (isQueued(song)) appendBadge(badges, '已在队列', 'warn');
+      if (isDownloaded(song)) appendBadge(badges, '已下载', 'ok');
+      if (hasStoredLyrics(song)) appendBadge(badges, '已匹配歌词', 'ok');
+      info.append(title, meta, badges);
+      return info;
+    }
+
+    function createPlaylistActions(song, index, panel) {
+      const actions = document.createElement('div');
+      actions.className = 'playlist-actions';
+      actions.append(
+        smallPlaylistButton('播放', '播放', () => playFromList(activePlaylist().tracks, index, false).catch(error => setStatus(error.message || '播放失败'))),
+        smallPlaylistButton('入队', '加入播放队列', () => addSongsToQueue([song], `已加入队列：${song.title}`))
+      );
+
+      const more = smallPlaylistButton('...', '展开详细信息和操作', () => {
+        const open = panel.hidden;
+        panel.hidden = !open;
+        more.classList.toggle('active', open);
+        more.setAttribute('aria-expanded', String(open));
+      });
+      more.setAttribute('aria-expanded', 'false');
+      actions.appendChild(more);
+      return actions;
+    }
+
+    function smallPlaylistButton(text, title, action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      button.title = title;
+      button.addEventListener('click', action);
+      return button;
+    }
+
+    function createPlaylistDetailPanel(song, index) {
+      const panel = document.createElement('div');
+      panel.className = 'song-menu-panel playlist-detail-panel';
+      panel.hidden = true;
+
+      const detail = document.createElement('div');
+      detail.className = 'song-detail';
+      detail.textContent = [
+        song.album ? `专辑：${song.album}` : '',
+        song.duration ? `时长：${song.duration}` : '',
+        song.fileBytes ? `文件：${formatBytes(song.fileBytes)}` : '',
+        song.formats ? `格式：${song.formats.split('|').slice(0, 4).join(' / ')}` : '',
+        song.sourceId ? `来源：${song.sourceId}` : ''
+      ].filter(Boolean).join('  ') || '暂无更多信息';
+
+      const buttons = document.createElement('div');
+      buttons.className = 'song-menu-buttons';
+      buttons.append(
+        menuButton(isDownloaded(song) ? '重新下载' : '下载', () => downloadSong(song).catch(error => setStatus(error.message || '下载失败')), state.downloading.has(song.id)),
+        menuButton('重新匹配', () => rematchLyrics(song).catch(error => setStatus(error.message || '歌词重新匹配失败'))),
+        menuButton('移出', () => removeFromPlaylist(song.id), false, 'danger')
+      );
+
+      panel.append(detail, buttons);
+      return panel;
+    }
+
+    function menuButton(text, action, disabled, className) {
+      const button = document.createElement('button');
+      button.textContent = text;
+      button.disabled = Boolean(disabled);
+      if (className) button.className = className;
+      button.addEventListener('click', event => {
+        const menu = event.currentTarget.closest('details');
+        if (menu) menu.open = false;
+        const panel = event.currentTarget.closest('.playlist-detail-panel');
+        if (panel) {
+          panel.hidden = true;
+          const more = panel.parentElement && panel.parentElement.querySelector('.playlist-actions button:last-child');
+          if (more) {
+            more.classList.remove('active');
+            more.setAttribute('aria-expanded', 'false');
+          }
+        }
+        action();
+      });
+      return button;
+    }
+
+    function showQueue() {
+      renderQueueList();
+      if (typeof els.queueDialog.showModal === 'function') {
+        els.queueDialog.showModal();
+      } else {
+        window.alert(queueTextSummary());
+      }
+    }
+
+    function renderQueueList() {
+      els.queueList.innerHTML = '';
+      if (!state.queue.length) {
+        els.queueList.innerHTML = '<div class="empty">播放队列为空。</div>';
+        return;
+      }
+
+      state.queue.forEach((song, index) => {
+        const row = document.createElement('div');
+        row.className = `queue-item ${index === state.queueIndex ? 'current' : ''}`.trim();
+
+        const indexCell = document.createElement('div');
+        indexCell.className = 'queue-index';
+        indexCell.textContent = String(index + 1);
+
+        const info = document.createElement('div');
+        info.className = 'queue-info';
+        const title = document.createElement('div');
+        title.className = 'title';
+        title.textContent = song.title;
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = [song.artist, song.album, song.duration].filter(Boolean).join(' · ') || '播放队列';
+        const badges = document.createElement('div');
+        badges.className = 'badges';
+        if (index === state.queueIndex) appendBadge(badges, '播放中', 'ok');
+        if (isDownloaded(song)) appendBadge(badges, '已下载', 'ok');
+        if (hasStoredLyrics(song)) appendBadge(badges, '已匹配歌词', 'ok');
+        info.append(title, meta, badges);
+
+        const action = document.createElement('button');
+        action.textContent = index === state.queueIndex ? '当前' : '播放';
+        action.disabled = index === state.queueIndex;
+        action.addEventListener('click', () => {
+          playQueueIndex(index).catch(error => setStatus(error.message || '播放失败'));
+        });
+
+        row.append(indexCell, createCover(song, 'queue-cover'), info, action);
+        els.queueList.appendChild(row);
+      });
+    }
+
+    function queueTextSummary() {
+      if (!state.queue.length) return '播放队列为空。';
+      return state.queue.map((song, index) => {
+        const marker = index === state.queueIndex ? '正在播放' : `${index + 1}`;
+        return `${marker}. ${song.title} - ${song.artist || '未知歌手'}`;
+      }).join('\n');
+    }
+
+    function appendBadge(container, text, tone) {
+      if (!text) return;
+      const badge = document.createElement('span');
+      badge.className = `badge ${tone || ''}`.trim();
+      badge.textContent = text;
+      container.appendChild(badge);
+    }
+
+    function createCover(song, className) {
+      const holder = document.createElement('div');
+      holder.className = className;
+      holder.textContent = '♪';
+      if (song && song.coverUrl) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.loading = 'lazy';
+        img.src = song.coverUrl;
+        img.addEventListener('error', () => {
+          img.remove();
+          holder.textContent = '♪';
+        });
+        holder.textContent = '';
+        holder.appendChild(img);
+      }
+      return holder;
+    }
+
+    function renderPlayer() {
+      const song = state.currentSong;
+      els.nowCover.innerHTML = '';
+      els.nowCover.textContent = '♪';
+      if (song && song.coverUrl) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = song.coverUrl;
+        img.addEventListener('error', () => {
+          img.remove();
+          els.nowCover.textContent = '♪';
+        });
+        els.nowCover.textContent = '';
+        els.nowCover.appendChild(img);
+      }
+      els.nowTitle.textContent = song ? song.title : '未播放';
+      els.nowMeta.textContent = song
+        ? [song.artist, song.album, song.duration, `${state.queueIndex + 1}/${state.queue.length || 1}`].filter(Boolean).join(' · ')
+        : '队列为空';
+    }
+
+    function applyDockPosition(clampExisting) {
+      if (!els.playerDock) return;
+      if (!state.minimalMode) {
+        els.playerDock.style.removeProperty('--dock-left');
+        els.playerDock.style.removeProperty('--dock-top');
+        return;
+      }
+
+      const rect = els.playerDock.getBoundingClientRect();
+      const width = rect.width || Math.min(780, window.innerWidth - 32);
+      const height = rect.height || 220;
+      let x = Number(state.playerDock && state.playerDock.x);
+      let y = Number(state.playerDock && state.playerDock.y);
+      if (!Number.isFinite(x)) x = (window.innerWidth - width) / 2;
+      if (!Number.isFinite(y)) y = (window.innerHeight - height) / 2;
+      setDockPosition(x, y, clampExisting !== false);
+    }
+
+    function setDockPosition(x, y, persist) {
+      const margin = 12;
+      const rect = els.playerDock.getBoundingClientRect();
+      const width = rect.width || Math.min(780, window.innerWidth - 32);
+      const height = rect.height || 220;
+      const maxX = Math.max(margin, window.innerWidth - width - margin);
+      const maxY = Math.max(margin, window.innerHeight - height - margin);
+      const nextX = Math.min(Math.max(margin, x), maxX);
+      const nextY = Math.min(Math.max(margin, y), maxY);
+      els.playerDock.style.setProperty('--dock-left', `${nextX}px`);
+      els.playerDock.style.setProperty('--dock-top', `${nextY}px`);
+      if (persist) {
+        state.playerDock = { x: Math.round(nextX), y: Math.round(nextY) };
+        saveSettings();
+      }
+    }
+
+    function snapDockToEdge() {
+      const margin = 12;
+      const rect = els.playerDock.getBoundingClientRect();
+      const distances = [
+        { side: 'left', value: rect.left },
+        { side: 'right', value: window.innerWidth - rect.right },
+        { side: 'top', value: rect.top },
+        { side: 'bottom', value: window.innerHeight - rect.bottom }
+      ].sort((a, b) => a.value - b.value);
+      let x = rect.left;
+      let y = rect.top;
+      if (distances[0].side === 'left') x = margin;
+      if (distances[0].side === 'right') x = window.innerWidth - rect.width - margin;
+      if (distances[0].side === 'top') y = margin;
+      if (distances[0].side === 'bottom') y = window.innerHeight - rect.height - margin;
+      setDockPosition(x, y, true);
+    }
+
+    function enablePlayerDockDrag() {
+      let drag = null;
+      els.playerDock.addEventListener('pointerdown', event => {
+        if (!state.minimalMode) return;
+        if (event.button !== undefined && event.button > 0) return;
+        if (event.target.closest('button, audio, input, select, textarea, summary, details')) return;
+        const rect = els.playerDock.getBoundingClientRect();
+        drag = {
+          pointerId: event.pointerId,
+          offsetX: event.clientX - rect.left,
+          offsetY: event.clientY - rect.top
+        };
+        els.playerDock.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+
+      els.playerDock.addEventListener('pointermove', event => {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        setDockPosition(event.clientX - drag.offsetX, event.clientY - drag.offsetY, false);
+      });
+
+      els.playerDock.addEventListener('pointerup', event => {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        drag = null;
+        snapDockToEdge();
+      });
+
+      els.playerDock.addEventListener('pointercancel', () => {
+        drag = null;
+      });
+    }
+
+    function isCurrentSong(song) {
+      return Boolean(song && state.currentSong && song.id === state.currentSong.id);
+    }
+
+    function isQueued(song) {
+      return Boolean(song && state.queue.some(item => item.id === song.id));
+    }
+
+    async function loadLyricsForSong(song, options) {
+      const force = Boolean(options && options.force);
+      const activate = !options || options.activate !== false;
+      if (!song || !song.musicRid) return null;
+      if (!state.lyricsEnabled && activate) {
+        renderLyricsFrame(true);
+        return null;
+      }
+
+      const cacheKey = lyricCacheKey(song);
+      const cached = force ? null : (state.lyricsCache[cacheKey] || state.storedLyrics[cacheKey]);
+      if (cached && cached.lines && cached.lines.length) {
+        const lyrics = restoreStoredLyrics(song, cached);
+        state.lyricsCache[cacheKey] = lyrics;
+        if (activate) {
+          state.activeLyrics = lyrics;
+          state.lyricRenderKey = '';
+          renderLyricsFrame(true);
+        }
+        return lyrics;
+      }
+
+      if (activate) {
+        state.activeLyrics = { songId: song.id, pending: true, source: '歌词匹配中', lines: [] };
+        state.lyricRenderKey = '';
+        renderLyricsFrame(true);
+      }
+
+      const candidates = await collectLyricsCandidates(song);
+      const best = chooseBestLyrics(song, candidates);
+      if (!best || !best.lines.length) {
+        if (activate) {
+          state.activeLyrics = { songId: song.id, error: '暂无歌词', source: '', lines: [] };
+          renderLyricsFrame(true);
+        }
+        throw new Error('没有找到匹配歌词');
+      }
+
+      best.songId = song.id;
+      best.lines = enrichLyricWords(best.lines, durationToMs(song));
+      best.matchedAt = new Date().toISOString();
+      state.lyricsCache[cacheKey] = best;
+      state.storedLyrics[cacheKey] = serializeLyrics(best);
+      saveStoredLyrics();
+      if (activate) {
+        state.activeLyrics = best;
+        state.lyricRenderKey = '';
+        renderLyricsFrame(true);
+        setStatus(`歌词已匹配并保存：${best.source || '本地'}`);
+      }
+      render();
+      return best;
+    }
+
+    async function rematchLyrics(song) {
+      if (!song || !song.musicRid || song.error) {
+        setStatus('没有可重新匹配的歌曲');
+        return;
+      }
+      const cacheKey = lyricCacheKey(song);
+      const previousStored = state.storedLyrics[cacheKey];
+      const previousCached = state.lyricsCache[cacheKey];
+      delete state.lyricsCache[cacheKey];
+      delete state.storedLyrics[cacheKey];
+      saveStoredLyrics();
+      state.lyricsEnabled = true;
+      saveSettings();
+      setStatus(`正在重新匹配歌词：${song.title}`);
+      let lyrics = null;
+      try {
+        lyrics = await loadLyricsForSong(song, { force: true, activate: isCurrentSong(song) });
+      } catch (error) {
+        if (previousStored) state.storedLyrics[cacheKey] = previousStored;
+        if (previousCached) state.lyricsCache[cacheKey] = previousCached;
+        saveStoredLyrics();
+        throw error;
+      }
+      if (!isCurrentSong(song)) {
+        setStatus(`歌词已重新匹配并保存：${song.title}`);
+      } else if (lyrics) {
+        setStatus(`歌词已重新匹配：${song.title}`);
+      }
+      render();
+    }
+
+    async function collectLyricsCandidates(song) {
+      const jobs = [
+        fetchKuwoLyricsForSong(song),
+        fetchRelatedKuwoLyrics(song),
+        fetchLrclibLyrics(song)
+      ];
+      const settled = await Promise.allSettled(jobs);
+      const candidates = [];
+      for (const result of settled) {
+        if (result.status !== 'fulfilled') continue;
+        const value = result.value;
+        if (Array.isArray(value)) {
+          candidates.push(...value);
+        } else if (value) {
+          candidates.push(value);
+        }
+      }
+      return candidates.filter(item => item && Array.isArray(item.lines) && item.lines.length);
+    }
+
+    async function fetchKuwoLyricsForSong(song) {
+      if (!song.sourceId) return null;
+      return fetchKuwoLyricById(song.sourceId, {
+        source: 'Kuwo',
+        title: song.title,
+        artist: song.artist,
+        album: song.album,
+        durationSeconds: durationToSeconds(song.duration) || song.durationSeconds
+      });
+    }
+
+    async function fetchRelatedKuwoLyrics(song) {
+      const keyword = [song.artist, song.title].filter(Boolean).join(' ');
+      if (!keyword.trim()) return [];
+      const rawItems = await searchKeywordRaw(keyword, 8);
+      const candidates = [];
+      const seen = new Set([song.sourceId]);
+      for (const item of rawItems) {
+        const candidate = normalizeSong(item, keyword);
+        if (!candidate.sourceId || seen.has(candidate.sourceId)) continue;
+        if (!hasCloseDuration(song, candidate.durationSeconds)) continue;
+        if (scoreSongMatch(song, candidate) < 0.55) continue;
+        seen.add(candidate.sourceId);
+        candidates.push(candidate);
+        if (candidates.length >= 2) break;
+      }
+
+      const lyricResults = await Promise.allSettled(candidates.map(candidate => fetchKuwoLyricById(candidate.sourceId, {
+        source: 'Kuwo',
+        title: candidate.title,
+        artist: candidate.artist,
+        album: candidate.album,
+        durationSeconds: candidate.durationSeconds
+      })));
+      return lyricResults
+        .filter(result => result.status === 'fulfilled' && result.value)
+        .map(result => result.value);
+    }
+
+    async function fetchKuwoLyricById(sourceId, meta) {
+      const url = new URL('https://kuwo.cn/openapi/v1/www/lyric/getlyric');
+      url.searchParams.set('musicId', sourceId);
+      const raw = await nativeFetch(url.toString());
+      const parsed = JSON.parse(raw);
+      const list = parsed && parsed.data && Array.isArray(parsed.data.lrclist) ? parsed.data.lrclist : [];
+      const lines = list
+        .map(item => ({
+          start: Math.round(Number(item.time) * 1000),
+          text: cleanLyricText(item.lineLyric || ''),
+          words: []
+        }))
+        .filter(line => Number.isFinite(line.start) && line.text);
+      return {
+        ...meta,
+        sourceId,
+        source: meta.source || 'Kuwo',
+        lines: finalizeLyricLines(lines, Math.round((meta.durationSeconds || 0) * 1000)),
+        hasWordTiming: false
+      };
+    }
+
+    async function fetchLrclibLyrics(song) {
+      const keyword = [song.artist, song.title].filter(Boolean).join(' ');
+      if (!keyword.trim()) return [];
+      const url = new URL('https://lrclib.net/api/search');
+      url.searchParams.set('q', keyword);
+      const raw = await nativeFetch(url.toString());
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+
+      return parsed
+        .filter(item => item && item.syncedLyrics && hasCloseDuration(song, Number(item.duration)))
+        .map(item => {
+          const lines = parseLrc(item.syncedLyrics, Math.round(Number(item.duration || 0) * 1000));
+          return {
+            source: 'LRCLIB',
+            title: cleanText(item.trackName || item.name || ''),
+            artist: cleanText(item.artistName || ''),
+            album: cleanText(item.albumName || ''),
+            durationSeconds: Number(item.duration) || 0,
+            lines,
+            hasWordTiming: /<\d{1,3}:\d{1,2}[.:]\d{1,3}>/.test(item.syncedLyrics)
+          };
+        })
+        .filter(item => item.lines.length && scoreSongMatch(song, item) >= 0.45)
+        .sort((a, b) => scoreLyricsCandidate(song, b) - scoreLyricsCandidate(song, a))
+        .slice(0, 3);
+    }
+
+    function chooseBestLyrics(song, candidates) {
+      return candidates
+        .filter(candidate => candidate && candidate.lines && candidate.lines.length)
+        .sort((a, b) => scoreLyricsCandidate(song, b) - scoreLyricsCandidate(song, a))[0] || null;
+    }
+
+    function scoreLyricsCandidate(song, candidate) {
+      let score = scoreSongMatch(song, candidate) * 100;
+      if (hasCloseDuration(song, candidate.durationSeconds)) score += 35;
+      if (candidate.hasWordTiming) score += 25;
+      score += Math.min(candidate.lines.length, 80) / 4;
+      if (candidate.source === 'Kuwo') score += 4;
+      return score;
+    }
+
+    function scoreSongMatch(song, candidate) {
+      const titleScore = textSimilarity(song.title, candidate.title || candidate.name);
+      const artistScore = textSimilarity(song.artist, candidate.artist || candidate.artistName);
+      const albumScore = song.album && candidate.album ? textSimilarity(song.album, candidate.album) : 0;
+      return Math.max(titleScore * 0.58 + artistScore * 0.34 + albumScore * 0.08, titleScore * 0.82);
+    }
+
+    function hasCloseDuration(song, candidateSeconds) {
+      const sourceSeconds = Number(song.durationSeconds) || durationToSeconds(song.duration);
+      const targetSeconds = Number(candidateSeconds);
+      if (!sourceSeconds || !targetSeconds) return true;
+      return Math.abs(sourceSeconds - targetSeconds) <= 4;
+    }
+
+    function parseLrc(text, durationMs) {
+      const lines = [];
+      const timePattern = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+      for (const rawLine of String(text || '').split(/\r?\n/)) {
+        const matches = [...rawLine.matchAll(timePattern)];
+        if (!matches.length) continue;
+        const content = rawLine.replace(timePattern, '').trim();
+        const cleanTextValue = cleanLyricText(content);
+        if (!cleanTextValue) continue;
+        for (const match of matches) {
+          const start = timePartsToMs(match[1], match[2], match[3]);
+          lines.push({
+            start,
+            text: cleanTextValue,
+            words: parseExplicitLyricWords(content, start)
+          });
+        }
+      }
+      return finalizeLyricLines(lines, durationMs);
+    }
+
+    function parseExplicitLyricWords(content, lineStart) {
+      const enhancedPattern = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>([^<]*)/g;
+      const enhancedMatches = [...String(content || '').matchAll(enhancedPattern)];
+      if (enhancedMatches.length) {
+        return enhancedMatches
+          .map(match => ({
+            start: timePartsToMs(match[1], match[2], match[3]),
+            end: 0,
+            text: cleanLyricText(match[4] || '')
+          }))
+          .filter(word => word.text);
+      }
+
+      const endPattern = /([^\[]+)\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+      const endMatches = [...String(content || '').matchAll(endPattern)];
+      if (!endMatches.length) return [];
+      let start = lineStart;
+      return endMatches
+        .map(match => {
+          const end = timePartsToMs(match[2], match[3], match[4]);
+          const word = { start, end, text: cleanLyricText(match[1] || '') };
+          start = end;
+          return word;
+        })
+        .filter(word => word.text && word.end > word.start);
+    }
+
+    function finalizeLyricLines(lines, durationMs) {
+      const sorted = lines
+        .filter(line => Number.isFinite(line.start) && line.text)
+        .sort((a, b) => a.start - b.start);
+      const output = [];
+      const seen = new Set();
+      for (let i = 0; i < sorted.length; i += 1) {
+        const line = sorted[i];
+        const key = `${line.start}:${line.text}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const next = sorted.slice(i + 1).find(item => item.start > line.start);
+        const end = next ? next.start : (durationMs && durationMs > line.start ? durationMs : line.start + 4200);
+        const words = Array.isArray(line.words) ? line.words.map(word => ({ ...word })) : [];
+        for (let w = 0; w < words.length; w += 1) {
+          const nextWord = words[w + 1];
+          if (!words[w].end || words[w].end <= words[w].start) {
+            words[w].end = nextWord ? nextWord.start : end;
+          }
+        }
+        output.push({ ...line, end, words });
+      }
+      return output;
+    }
+
+    function enrichLyricWords(lines, durationMs) {
+      return lines.map((line, index) => {
+        const next = lines[index + 1];
+        const end = line.end || (next ? next.start : durationMs || line.start + 4200);
+        if (Array.isArray(line.words) && line.words.length) {
+          return { ...line, end, words: line.words };
+        }
+        const units = splitLyricUnits(line.text);
+        if (!units.length) return { ...line, end, words: [] };
+        const span = Math.max(500, end - line.start);
+        const unitMs = span / units.length;
+        const words = units.map((text, unitIndex) => ({
+          text,
+          start: Math.round(line.start + unitMs * unitIndex),
+          end: Math.round(line.start + unitMs * (unitIndex + 1))
+        }));
+        return { ...line, end, words };
+      });
+    }
+
+    function renderLyricsFrame(force) {
+      if (!state.lyricsEnabled || !state.currentSong) {
+        els.lyricsPanel.classList.add('hidden');
+        return;
+      }
+
+      els.lyricsPanel.classList.remove('hidden');
+      const lyrics = state.activeLyrics;
+      if (!lyrics) {
+        updateLyricsPanel('歌词准备中');
+        return;
+      }
+      if (lyrics.pending) {
+        updateLyricsPanel(lyrics.source || '歌词匹配中');
+        return;
+      }
+      if (lyrics.error || !lyrics.lines.length) {
+        updateLyricsPanel(lyrics.error || '暂无歌词');
+        return;
+      }
+
+      const timeMs = Math.round((els.player.currentTime || 0) * 1000);
+      const lineIndex = activeLyricLineIndex(lyrics.lines, timeMs);
+      const line = lyrics.lines[lineIndex] || lyrics.lines[0];
+      const wordIndex = activeLyricWordIndex(line, timeMs);
+      const key = `${lyrics.songId}:${lineIndex}:${wordIndex}`;
+      if (!force && key === state.lyricRenderKey) return;
+      state.lyricRenderKey = key;
+
+      els.lyricsPanel.innerHTML = '';
+      appendLyricLine(lyrics.lines[lineIndex - 1], false);
+      appendLyricLine(line, true, timeMs);
+      appendLyricLine(lyrics.lines[lineIndex + 1], false);
+    }
+
+    function updateLyricsPanel(text) {
+      const key = `message:${text}`;
+      if (state.lyricRenderKey === key) return;
+      state.lyricRenderKey = key;
+      els.lyricsPanel.innerHTML = '';
+      const line = document.createElement('div');
+      line.className = 'lyric-line active';
+      line.textContent = text;
+      els.lyricsPanel.appendChild(line);
+    }
+
+    function appendLyricLine(line, active, timeMs) {
+      const row = document.createElement('div');
+      row.className = `lyric-line ${active ? 'active' : ''}`.trim();
+      if (!line) {
+        row.textContent = '';
+        els.lyricsPanel.appendChild(row);
+        return;
+      }
+
+      if (!active || !line.words || !line.words.length) {
+        row.textContent = line.text;
+        els.lyricsPanel.appendChild(row);
+        return;
+      }
+
+      for (const word of line.words) {
+        const span = document.createElement('span');
+        span.className = 'lyric-word';
+        if (timeMs >= word.end) span.classList.add('past');
+        if (timeMs >= word.start && timeMs < word.end) span.classList.add('active');
+        span.textContent = word.text;
+        row.appendChild(span);
+      }
+      els.lyricsPanel.appendChild(row);
+    }
+
+    function activeLyricLineIndex(lines, timeMs) {
+      let index = 0;
+      for (let i = 0; i < lines.length; i += 1) {
+        if (timeMs >= lines[i].start) index = i;
+        if (timeMs < lines[i].start) break;
+      }
+      return index;
+    }
+
+    function activeLyricWordIndex(line, timeMs) {
+      if (!line || !line.words) return -1;
+      let index = -1;
+      for (let i = 0; i < line.words.length; i += 1) {
+        if (timeMs >= line.words[i].start) index = i;
+        if (timeMs < line.words[i].start) break;
+      }
+      return index;
+    }
+
+    function lyricCacheKey(song) {
+      return [song.id, song.title, song.artist, song.durationSeconds || song.duration].join('|');
+    }
+
+    function showPlaylistShare() {
+      const playlist = activePlaylist();
+      const shareText = createPlaylistShareText(playlist);
+      els.shareText.value = shareText;
+      els.shareHint.textContent = `${playlist.name} · ${playlist.tracks.length} 首`;
+      try {
+        drawQrCode(els.shareQr, shareText);
+      } catch (error) {
+        clearQrCanvas(els.shareQr);
+        els.shareHint.textContent = error.message || '当前歌单内容太多，二维码暂时放不下，可复制内容分享。';
+      }
+
+      if (typeof els.shareDialog.showModal === 'function') {
+        els.shareDialog.showModal();
+      } else {
+        window.prompt('歌单分享内容', shareText);
+      }
+    }
+
+    function createPlaylistShareText(playlist) {
+      const payload = {
+        v: 1,
+        app: '笑笑音乐',
+        n: playlist.name,
+        t: playlist.tracks.map(track => ({
+          r: track.musicRid || '',
+          i: track.id || '',
+          s: track.sourceId || '',
+          n: track.title || '',
+          a: track.artist || '',
+          b: track.album || '',
+          d: Number(track.durationSeconds) || durationToSeconds(track.duration),
+          f: track.formats || ''
+        }))
+      };
+      return `XXM1:${JSON.stringify(payload)}`;
+    }
+
+    async function copyShareText() {
+      try {
+        await navigator.clipboard.writeText(els.shareText.value);
+        setStatus('歌单分享内容已复制');
+      } catch {
+        els.shareText.select();
+        document.execCommand('copy');
+        setStatus('歌单分享内容已复制');
+      }
+    }
+
+    function showExport() {
+      const playlist = activePlaylist();
+      els.exportText.value = JSON.stringify({
+        app: '笑笑音乐',
+        name: playlist.name,
+        exportedAt: new Date().toISOString(),
+        tracks: playlist.tracks.map(track => ({
+          ...track,
+          downloaded: Boolean(state.downloaded[track.id]),
+          downloadInfo: state.downloaded[track.id] || null,
+          lyricsMatched: hasStoredLyrics(track),
+          lyricsInfo: state.storedLyrics[lyricCacheKey(track)] || null
+        }))
+      }, null, 2);
+      if (typeof els.exportDialog.showModal === 'function') {
+        els.exportDialog.showModal();
+      } else {
+        window.prompt('歌单数据', els.exportText.value);
+      }
+    }
+
+    async function copyExportText() {
+      try {
+        await navigator.clipboard.writeText(els.exportText.value);
+        setStatus('歌单数据已复制');
+      } catch {
+        els.exportText.select();
+        document.execCommand('copy');
+        setStatus('歌单数据已复制');
+      }
+    }
+
+    const QR_TOTAL_CODEWORDS = [
+      0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346,
+      404, 466, 532, 581, 655, 733, 815, 901, 991, 1085,
+      1156, 1258, 1364, 1474, 1588, 1706, 1828, 1921, 2051,
+      2185, 2323, 2465, 2611, 2761, 2876, 3034, 3196, 3362,
+      3537, 3706
+    ];
+    const QR_ECC_CODEWORDS_LOW = [
+      0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18,
+      20, 24, 26, 30, 22, 24, 28, 30, 28, 28,
+      28, 28, 30, 30, 26, 28, 30, 30, 30, 30,
+      30, 30, 30, 30, 30, 30, 30, 30, 30, 30
+    ];
+    const QR_BLOCKS_LOW = [
+      0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4,
+      4, 4, 4, 4, 6, 6, 6, 6, 7, 8,
+      8, 9, 9, 10, 12, 12, 12, 13, 14, 15,
+      16, 17, 18, 19, 19, 20, 21, 22, 24, 25
+    ];
+
+    function drawQrCode(canvas, text) {
+      const matrix = createQrMatrix(text);
+      const ctx = canvas.getContext('2d');
+      const quiet = 4;
+      const moduleCount = matrix.length;
+      const pixelRatio = Math.max(1, Math.floor(window.devicePixelRatio || 1));
+      const cssSize = 220;
+      canvas.width = cssSize * pixelRatio;
+      canvas.height = cssSize * pixelRatio;
+      canvas.style.width = `${cssSize}px`;
+      canvas.style.height = `${cssSize}px`;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const scale = Math.floor(canvas.width / (moduleCount + quiet * 2));
+      if (scale < 1) throw new Error('二维码内容过多，可复制内容分享。');
+      const drawSize = scale * (moduleCount + quiet * 2);
+      const offset = Math.floor((canvas.width - drawSize) / 2) + quiet * scale;
+      ctx.fillStyle = '#18211c';
+      matrix.forEach((row, y) => {
+        row.forEach((dark, x) => {
+          if (dark) ctx.fillRect(offset + x * scale, offset + y * scale, scale, scale);
+        });
+      });
+    }
+
+    function clearQrCanvas(canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#627067';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('内容过多', canvas.width / 2, canvas.height / 2);
+    }
+
+    function createQrMatrix(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      const version = chooseQrVersion(bytes.length);
+      const dataCodewordCount = qrDataCodewordCount(version);
+      const bits = [];
+      appendQrBits(0x4, 4, bits);
+      appendQrBits(bytes.length, version <= 9 ? 8 : 16, bits);
+      bytes.forEach(byte => appendQrBits(byte, 8, bits));
+
+      const capacityBits = dataCodewordCount * 8;
+      if (bits.length > capacityBits) {
+        throw new Error('当前歌单内容较多，二维码放不下，可复制内容分享。');
+      }
+      appendQrBits(0, Math.min(4, capacityBits - bits.length), bits);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCodewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let value = 0;
+        for (let j = 0; j < 8; j += 1) value = (value << 1) | bits[i + j];
+        dataCodewords.push(value);
+      }
+      for (let pad = 0xec; dataCodewords.length < dataCodewordCount; pad ^= 0xfd) {
+        dataCodewords.push(pad);
+      }
+
+      const codewords = addQrEccAndInterleave(dataCodewords, version);
+      const size = version * 4 + 17;
+      const modules = Array.from({ length: size }, () => Array(size).fill(false));
+      const isFunction = Array.from({ length: size }, () => Array(size).fill(false));
+      const setFunction = (x, y, dark) => {
+        modules[y][x] = dark;
+        isFunction[y][x] = true;
+      };
+
+      drawQrFunctionPatterns(version, modules, isFunction, setFunction);
+      drawQrCodewords(codewords, modules, isFunction);
+      applyQrMask(modules, isFunction);
+      drawQrFormatBits(0, modules, isFunction, setFunction);
+      if (version >= 7) drawQrVersion(version, modules, isFunction, setFunction);
+      return modules;
+    }
+
+    function chooseQrVersion(byteLength) {
+      for (let version = 1; version <= 40; version += 1) {
+        if (byteLength >= 256 && version <= 9) continue;
+        const countBits = version <= 9 ? 8 : 16;
+        const requiredBits = 4 + countBits + byteLength * 8;
+        if (requiredBits <= qrDataCodewordCount(version) * 8) return version;
+      }
+      throw new Error('当前歌单内容较多，二维码放不下，可复制内容分享。');
+    }
+
+    function qrDataCodewordCount(version) {
+      return QR_TOTAL_CODEWORDS[version] - QR_ECC_CODEWORDS_LOW[version] * QR_BLOCKS_LOW[version];
+    }
+
+    function appendQrBits(value, length, bits) {
+      for (let i = length - 1; i >= 0; i -= 1) {
+        bits.push((value >>> i) & 1);
+      }
+    }
+
+    function addQrEccAndInterleave(data, version) {
+      const blockCount = QR_BLOCKS_LOW[version];
+      const blockEccLength = QR_ECC_CODEWORDS_LOW[version];
+      const rawCodewordCount = QR_TOTAL_CODEWORDS[version];
+      const shortBlockCount = blockCount - rawCodewordCount % blockCount;
+      const shortBlockLength = Math.floor(rawCodewordCount / blockCount);
+      const rsDivisor = qrReedSolomonDivisor(blockEccLength);
+      const blocks = [];
+      let offset = 0;
+
+      for (let i = 0; i < blockCount; i += 1) {
+        const dataLength = shortBlockLength - blockEccLength + (i < shortBlockCount ? 0 : 1);
+        const blockData = data.slice(offset, offset + dataLength);
+        offset += dataLength;
+        const ecc = qrReedSolomonRemainder(blockData, rsDivisor);
+        if (i < shortBlockCount) blockData.push(0);
+        blocks.push(blockData.concat(ecc));
+      }
+
+      const result = [];
+      for (let i = 0; i < blocks[0].length; i += 1) {
+        blocks.forEach((block, blockIndex) => {
+          if (i !== shortBlockLength - blockEccLength || blockIndex >= shortBlockCount) {
+            result.push(block[i]);
+          }
+        });
+      }
+      return result;
+    }
+
+    function qrReedSolomonDivisor(degree) {
+      const result = Array(degree).fill(0);
+      result[degree - 1] = 1;
+      let root = 1;
+      for (let i = 0; i < degree; i += 1) {
+        for (let j = 0; j < degree; j += 1) {
+          result[j] = qrGfMultiply(result[j], root);
+          if (j + 1 < degree) result[j] ^= result[j + 1];
+        }
+        root = qrGfMultiply(root, 0x02);
+      }
+      return result;
+    }
+
+    function qrReedSolomonRemainder(data, divisor) {
+      const result = Array(divisor.length).fill(0);
+      data.forEach(byte => {
+        const factor = byte ^ result.shift();
+        result.push(0);
+        divisor.forEach((coef, index) => {
+          result[index] ^= qrGfMultiply(coef, factor);
+        });
+      });
+      return result;
+    }
+
+    function qrGfMultiply(x, y) {
+      let result = 0;
+      for (let i = 7; i >= 0; i -= 1) {
+        result = (result << 1) ^ ((result >>> 7) * 0x11d);
+        result ^= ((y >>> i) & 1) * x;
+      }
+      return result & 0xff;
+    }
+
+    function drawQrFunctionPatterns(version, modules, isFunction, setFunction) {
+      const size = modules.length;
+      drawQrFinder(3, 3, modules, setFunction);
+      drawQrFinder(size - 4, 3, modules, setFunction);
+      drawQrFinder(3, size - 4, modules, setFunction);
+
+      for (let i = 0; i < size; i += 1) {
+        if (!isFunction[6][i]) setFunction(i, 6, i % 2 === 0);
+        if (!isFunction[i][6]) setFunction(6, i, i % 2 === 0);
+      }
+
+      const positions = qrAlignmentPositions(version);
+      positions.forEach(x => {
+        positions.forEach(y => {
+          const nearTopLeft = x === 6 && y === 6;
+          const nearTopRight = x === size - 7 && y === 6;
+          const nearBottomLeft = x === 6 && y === size - 7;
+          if (!nearTopLeft && !nearTopRight && !nearBottomLeft) {
+            drawQrAlignment(x, y, setFunction);
+          }
+        });
+      });
+
+      drawQrFormatBits(0, modules, isFunction, setFunction);
+      if (version >= 7) drawQrVersion(version, modules, isFunction, setFunction);
+    }
+
+    function drawQrFinder(cx, cy, modules, setFunction) {
+      const size = modules.length;
+      for (let dy = -4; dy <= 4; dy += 1) {
+        for (let dx = -4; dx <= 4; dx += 1) {
+          const x = cx + dx;
+          const y = cy + dy;
+          if (x < 0 || y < 0 || x >= size || y >= size) continue;
+          const dist = Math.max(Math.abs(dx), Math.abs(dy));
+          setFunction(x, y, dist !== 2 && dist !== 4);
+        }
+      }
+    }
+
+    function drawQrAlignment(cx, cy, setFunction) {
+      for (let dy = -2; dy <= 2; dy += 1) {
+        for (let dx = -2; dx <= 2; dx += 1) {
+          const dist = Math.max(Math.abs(dx), Math.abs(dy));
+          setFunction(cx + dx, cy + dy, dist === 0 || dist === 2);
+        }
+      }
+    }
+
+    function qrAlignmentPositions(version) {
+      if (version === 1) return [];
+      const size = version * 4 + 17;
+      const count = Math.floor(version / 7) + 2;
+      const step = version === 32 ? 26 : Math.ceil((version * 4 + 4) / (count * 2 - 2)) * 2;
+      const positions = [6];
+      for (let pos = size - 7; positions.length < count; pos -= step) {
+        positions.splice(1, 0, pos);
+      }
+      return positions;
+    }
+
+    function drawQrCodewords(codewords, modules, isFunction) {
+      const size = modules.length;
+      let bitIndex = 0;
+      let upward = true;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert += 1) {
+          const y = upward ? size - 1 - vert : vert;
+          for (let j = 0; j < 2; j += 1) {
+            const x = right - j;
+            if (isFunction[y][x]) continue;
+            let dark = false;
+            if (bitIndex < codewords.length * 8) {
+              dark = ((codewords[bitIndex >>> 3] >>> (7 - (bitIndex & 7))) & 1) !== 0;
+              bitIndex += 1;
+            }
+            modules[y][x] = dark;
+          }
+        }
+        upward = !upward;
+      }
+    }
+
+    function applyQrMask(modules, isFunction) {
+      modules.forEach((row, y) => {
+        row.forEach((_, x) => {
+          if (!isFunction[y][x] && (x + y) % 2 === 0) {
+            modules[y][x] = !modules[y][x];
+          }
+        });
+      });
+    }
+
+    function drawQrFormatBits(mask, modules, isFunction, setFunction) {
+      const size = modules.length;
+      let data = (1 << 3) | mask;
+      let bits = data << 10;
+      for (let i = 14; i >= 10; i -= 1) {
+        if (((bits >>> i) & 1) !== 0) bits ^= 0x537 << (i - 10);
+      }
+      bits = ((data << 10) | bits) ^ 0x5412;
+
+      for (let i = 0; i <= 5; i += 1) setFunction(8, i, qrBit(bits, i));
+      setFunction(8, 7, qrBit(bits, 6));
+      setFunction(8, 8, qrBit(bits, 7));
+      setFunction(7, 8, qrBit(bits, 8));
+      for (let i = 9; i < 15; i += 1) setFunction(14 - i, 8, qrBit(bits, i));
+      for (let i = 0; i < 8; i += 1) setFunction(size - 1 - i, 8, qrBit(bits, i));
+      for (let i = 8; i < 15; i += 1) setFunction(8, size - 15 + i, qrBit(bits, i));
+      setFunction(8, size - 8, true);
+    }
+
+    function drawQrVersion(version, modules, isFunction, setFunction) {
+      const size = modules.length;
+      let bits = version << 12;
+      for (let i = 17; i >= 12; i -= 1) {
+        if (((bits >>> i) & 1) !== 0) bits ^= 0x1f25 << (i - 12);
+      }
+      bits |= version << 12;
+      for (let i = 0; i < 18; i += 1) {
+        const dark = qrBit(bits, i);
+        const x = size - 11 + i % 3;
+        const y = Math.floor(i / 3);
+        setFunction(x, y, dark);
+        setFunction(y, x, dark);
+      }
+    }
+
+    function qrBit(value, index) {
+      return ((value >>> index) & 1) !== 0;
+    }
+
+    function cleanText(value) {
+      const holder = document.createElement('textarea');
+      holder.innerHTML = String(value || '').replace(/###/g, ' / ');
+      return holder.value.replace(/\s+/g, ' ').trim();
+    }
+
+    function cleanLyricText(value) {
+      return cleanText(value)
+        .replace(/<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/g, '')
+        .replace(/\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]/g, '')
+        .trim();
+    }
+
+    function cleanPlaylistName(value) {
+      return String(value || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    }
+
+    function formatDuration(value) {
+      const seconds = Number(value);
+      if (!Number.isFinite(seconds) || seconds <= 0) return '';
+      const mins = Math.floor(seconds / 60);
+      const secs = String(Math.floor(seconds % 60)).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function durationToSeconds(value) {
+      if (typeof value === 'number' && Number.isFinite(value)) return value;
+      const text = String(value || '').trim();
+      const parts = text.split(':').map(Number);
+      if (parts.length === 2 && parts.every(Number.isFinite)) {
+        return parts[0] * 60 + parts[1];
+      }
+      return 0;
+    }
+
+    function durationToMs(song) {
+      const seconds = Number(song && song.durationSeconds) || durationToSeconds(song && song.duration);
+      return Math.round(seconds * 1000);
+    }
+
+    function timePartsToMs(minutes, seconds, fraction) {
+      const msText = String(fraction || '0').padEnd(3, '0').slice(0, 3);
+      return (Number(minutes) * 60 + Number(seconds)) * 1000 + Number(msText);
+    }
+
+    function splitLyricUnits(text) {
+      return String(text || '').match(/[A-Za-z0-9]+(?:'[A-Za-z0-9]+)?|\s+|./gu) || [];
+    }
+
+    function textSimilarity(a, b) {
+      const left = normalizeScoreText(a);
+      const right = normalizeScoreText(b);
+      if (!left || !right) return 0;
+      if (left === right) return 1;
+      if (left.includes(right) || right.includes(left)) return 0.9;
+      const leftPairs = charPairs(left);
+      const rightPairs = charPairs(right);
+      if (!leftPairs.length || !rightPairs.length) return 0;
+      const rightCounts = new Map();
+      rightPairs.forEach(pair => rightCounts.set(pair, (rightCounts.get(pair) || 0) + 1));
+      let hits = 0;
+      for (const pair of leftPairs) {
+        const count = rightCounts.get(pair) || 0;
+        if (count > 0) {
+          hits += 1;
+          rightCounts.set(pair, count - 1);
+        }
+      }
+      return (2 * hits) / (leftPairs.length + rightPairs.length);
+    }
+
+    function normalizeScoreText(value) {
+      return String(value || '')
+        .toLowerCase()
+        .replace(/[（(].*?[)）]/g, '')
+        .replace(/[^\w\u3400-\u9fff]+/g, '')
+        .trim();
+    }
+
+    function charPairs(text) {
+      const chars = Array.from(text);
+      if (chars.length <= 1) return chars;
+      const pairs = [];
+      for (let i = 0; i < chars.length - 1; i += 1) {
+        pairs.push(chars[i] + chars[i + 1]);
+      }
+      return pairs;
+    }
+
+    function coverUrlFromItem(item) {
+      const albumPic = normalizeKuwoImagePath(item.web_albumpic_short || item.PICPATH || '');
+      if (albumPic) return albumPic;
+      if (item.hts_MVPIC && /^https:\/\//i.test(item.hts_MVPIC)) return item.hts_MVPIC;
+      const mvPic = normalizeKuwoImagePath(item.MVPIC || '');
+      if (mvPic) return mvPic.replace('/star/albumcover/', '/wmvpic/');
+      return '';
+    }
+
+    function normalizeKuwoImagePath(value) {
+      const text = String(value || '').trim();
+      if (!text) return '';
+      if (/^https:\/\//i.test(text)) return text;
+      const path = text.replace(/^\/+/, '');
+      if (!path || path === '0') return '';
+      return `https://img1.kuwo.cn/star/albumcover/${path}`;
+    }
+
+    function makeFileName(song, ext) {
+      const raw = `${song.title} - ${song.artist}.${ext || 'mp3'}`;
+      return raw.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function extensionForDownload(url) {
+      const format = (els.format.value || 'mp3').toLowerCase();
+      const match = String(url || '').split('?')[0].match(/\.([a-z0-9]{2,5})$/i);
+      return match ? match[1].toLowerCase() : format;
+    }
+
+    function setStatus(text) {
+      els.statusText.textContent = text;
+    }
+
+    function loadLibrary() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.playlists) || 'null');
+        if (Array.isArray(parsed) && parsed.length) {
+          const playlists = parsed.map(sanitizePlaylist).filter(Boolean);
+          const activePlaylistId = localStorage.getItem(STORAGE_KEYS.activePlaylist) || playlists[0].id;
+          return { playlists, activePlaylistId };
+        }
+      } catch {
+        // Fall through to migration/default data.
+      }
+
+      let legacyTracks = [];
+      try {
+        const legacy = JSON.parse(localStorage.getItem('yinyue.playlist') || '[]');
+        legacyTracks = Array.isArray(legacy) ? legacy.map(copySong) : [];
+      } catch {
+        legacyTracks = [];
+      }
+
+      return {
+        playlists: [{ id: 'default', name: '默认歌单', tracks: legacyTracks }],
+        activePlaylistId: 'default'
+      };
+    }
+
+    function sanitizePlaylist(playlist) {
+      if (!playlist || typeof playlist !== 'object') return null;
+      return {
+        id: String(playlist.id || `playlist:${Date.now()}`),
+        name: cleanPlaylistName(playlist.name) || '未命名歌单',
+        tracks: Array.isArray(playlist.tracks) ? playlist.tracks.map(copySong) : []
+      };
+    }
+
+    function saveLibrary() {
+      localStorage.setItem(STORAGE_KEYS.playlists, JSON.stringify(state.playlists));
+      localStorage.setItem(STORAGE_KEYS.activePlaylist, state.activePlaylistId);
+    }
+
+    function loadDownloaded() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.downloaded) || '{}');
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveDownloaded() {
+      localStorage.setItem(STORAGE_KEYS.downloaded, JSON.stringify(state.downloaded));
+    }
+
+    function loadStoredLyrics() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.lyrics) || '{}');
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+        const output = {};
+        Object.keys(parsed).forEach(key => {
+          const lyrics = sanitizeStoredLyrics(parsed[key]);
+          if (lyrics) output[key] = lyrics;
+        });
+        return output;
+      } catch {
+        return {};
+      }
+    }
+
+    function saveStoredLyrics() {
+      const entries = Object.keys(state.storedLyrics)
+        .map(key => [key, state.storedLyrics[key]])
+        .filter(item => item[1] && Array.isArray(item[1].lines) && item[1].lines.length)
+        .sort((a, b) => String(b[1].matchedAt || '').localeCompare(String(a[1].matchedAt || '')))
+        .slice(0, 120);
+      const trimmed = {};
+      entries.forEach(item => {
+        trimmed[item[0]] = item[1];
+      });
+      state.storedLyrics = trimmed;
+      try {
+        localStorage.setItem(STORAGE_KEYS.lyrics, JSON.stringify(trimmed));
+      } catch {
+        const smaller = {};
+        Object.keys(trimmed).slice(0, 60).forEach(key => {
+          smaller[key] = trimmed[key];
+        });
+        state.storedLyrics = smaller;
+        try {
+          localStorage.setItem(STORAGE_KEYS.lyrics, JSON.stringify(smaller));
+        } catch {
+          state.storedLyrics = {};
+          localStorage.removeItem(STORAGE_KEYS.lyrics);
+        }
+      }
+    }
+
+    function sanitizeStoredLyrics(value) {
+      if (!value || typeof value !== 'object' || !Array.isArray(value.lines)) return null;
+      const lines = value.lines.map(line => ({
+        start: Number(line.start) || 0,
+        end: Number(line.end) || 0,
+        text: String(line.text || ''),
+        words: Array.isArray(line.words) ? line.words.map(word => ({
+          start: Number(word.start) || 0,
+          end: Number(word.end) || 0,
+          text: String(word.text || '')
+        })).filter(word => word.text) : []
+      })).filter(line => line.text);
+      if (!lines.length) return null;
+      return {
+        source: String(value.source || ''),
+        title: String(value.title || ''),
+        artist: String(value.artist || ''),
+        album: String(value.album || ''),
+        durationSeconds: Number(value.durationSeconds) || 0,
+        sourceId: String(value.sourceId || ''),
+        hasWordTiming: Boolean(value.hasWordTiming),
+        matchedAt: String(value.matchedAt || ''),
+        lines
+      };
+    }
+
+    function loadSettings() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || '{}');
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify({
+        queueLoop: state.queueLoop,
+        lyricsEnabled: state.lyricsEnabled,
+        minimalMode: state.minimalMode,
+        playerDock: state.playerDock
+      }));
+    }
+
+    function sanitizeDock(value) {
+      if (!value || typeof value !== 'object') return { x: null, y: null };
+      const x = Number(value.x);
+      const y = Number(value.y);
+      return {
+        x: Number.isFinite(x) ? x : null,
+        y: Number.isFinite(y) ? y : null
+      };
+    }
+
+    function notifyNativeWindowMode() {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeWindowMode) {
+        window.webkit.messageHandlers.nativeWindowMode.postMessage({ minimal: state.minimalMode });
+      }
+    }
+
+    function nativeFetch(url) {
+      if (window.MusicBridge && typeof window.MusicBridge.fetch === 'function') {
+        return Promise.resolve(window.MusicBridge.fetch(url));
+      }
+
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeFetch) {
+        return new Promise((resolve, reject) => {
+          const id = String(nativeRequestId++);
+          pendingNativeRequests.set(id, { resolve, reject });
+          window.webkit.messageHandlers.nativeFetch.postMessage({ id, url });
+          window.setTimeout(() => {
+            if (!pendingNativeRequests.has(id)) return;
+            pendingNativeRequests.delete(id);
+            reject(new Error('请求超时'));
+          }, 30000);
+        });
+      }
+
+      return fetch(url, { cache: 'no-store' }).then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      });
+    }
+
+    function nativeDownload(url, fileName) {
+      if (window.MusicBridge && typeof window.MusicBridge.download === 'function') {
+        const result = parseBridgeJson(window.MusicBridge.download(url, fileName));
+        if (!result.ok) throw new Error(result.error || '下载失败');
+        if (result.ticket && typeof window.MusicBridge.downloadStatus === 'function') {
+          return pollAndroidDownload(result.ticket);
+        }
+        return Promise.resolve(result);
+      }
+
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeDownload) {
+        return new Promise((resolve, reject) => {
+          const id = String(nativeRequestId++);
+          pendingNativeDownloads.set(id, { resolve, reject });
+          window.webkit.messageHandlers.nativeDownload.postMessage({ id, url, fileName });
+          window.setTimeout(() => {
+            if (!pendingNativeDownloads.has(id)) return;
+            pendingNativeDownloads.delete(id);
+            reject(new Error('下载超时'));
+          }, 600000);
+        });
+      }
+
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = fileName;
+      anchor.rel = 'noopener';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      return Promise.resolve({ ok: true, path: fileName });
+    }
+
+    function nativeProbe(url) {
+      if (window.MusicBridge && typeof window.MusicBridge.probe === 'function') {
+        const result = parseBridgeJson(window.MusicBridge.probe(url));
+        return result.ok ? Promise.resolve(result) : Promise.reject(new Error(result.error || '链接检查失败'));
+      }
+
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeProbe) {
+        return new Promise((resolve, reject) => {
+          const id = String(nativeRequestId++);
+          pendingNativeProbes.set(id, { resolve, reject });
+          window.webkit.messageHandlers.nativeProbe.postMessage({ id, url });
+          window.setTimeout(() => {
+            if (!pendingNativeProbes.has(id)) return;
+            pendingNativeProbes.delete(id);
+            reject(new Error('链接检查超时'));
+          }, 45000);
+        });
+      }
+
+      return fetch(url, {
+        method: 'HEAD',
+        cache: 'no-store'
+      }).then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const bytes = Number(response.headers.get('content-length') || 0);
+        return { ok: true, bytes, contentType: response.headers.get('content-type') || '' };
+      }).catch(() => ({ ok: true, bytes: 0, sampleBytes: 0, complete: false }));
+    }
+
+    async function pollAndroidDownload(ticket) {
+      const started = Date.now();
+      while (Date.now() - started < 600000) {
+        await delay(1500);
+        const status = parseBridgeJson(window.MusicBridge.downloadStatus(ticket));
+        if (!status.ok) throw new Error(status.error || '下载失败');
+        if (status.status === 8) {
+          const size = finalDownloadSize(status);
+          if (size > 0 && size < MIN_DOWNLOAD_BYTES) {
+            deleteAndroidDownload(ticket);
+            throw new Error('文件小于 200K，已自动删除');
+          }
+          return { ok: true, path: status.path || status.localUri || '下载完成', bytes: size };
+        }
+        if (status.status === 16) {
+          throw new Error(status.reason ? `下载失败 ${status.reason}` : '下载失败');
+        }
+        if (Number.isFinite(status.bytes) && Number.isFinite(status.total) && status.total > 0) {
+          setStatus(`下载中：${formatBytes(status.bytes)} / ${formatBytes(status.total)}`);
+        }
+      }
+      throw new Error('下载超时');
+    }
+
+    function parseBridgeJson(raw) {
+      try {
+        return JSON.parse(String(raw || '{}'));
+      } catch {
+        return { ok: false, error: '本地返回格式异常' };
+      }
+    }
+
+    function parseNativeDownloadPayload(payload) {
+      const text = String(payload || '');
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed && typeof parsed === 'object') {
+          return { ok: true, ...parsed };
+        }
+      } catch {
+        // Plain path payload from older native wrappers.
+      }
+      return { ok: true, path: text };
+    }
+
+    function finalDownloadSize(value) {
+      const bytes = Number(value.bytes);
+      if (Number.isFinite(bytes) && bytes > 0) return bytes;
+      const size = Number(value.size);
+      if (Number.isFinite(size) && size > 0) return size;
+      const total = Number(value.total);
+      if (Number.isFinite(total) && total > 0) return total;
+      return 0;
+    }
+
+    function deleteAndroidDownload(ticket) {
+      if (!window.MusicBridge || typeof window.MusicBridge.deleteDownload !== 'function') return;
+      const result = parseBridgeJson(window.MusicBridge.deleteDownload(ticket));
+      if (!result.ok) {
+        throw new Error(result.error || '小文件删除失败');
+      }
+    }
+
+    function delay(ms) {
+      return new Promise(resolve => window.setTimeout(resolve, ms));
+    }
+
+    function formatBytes(value) {
+      const bytes = Number(value);
+      if (!Number.isFinite(bytes) || bytes < 0) return '0 B';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    }
+  </script>
+</body>
+</html>

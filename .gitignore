@@ -1,0 +1,27 @@
+.DS_Store
+
+# Build outputs
+dist/
+build/
+DerivedData/
+
+# Generated shared-page copies
+android/assets/index.html
+ios/Resources/index.html
+
+# Generated iOS icons
+ios/Assets.xcassets/AppIcon.appiconset/*.png
+
+# Local signing material
+*.jks
+*.keystore
+*.mobileprovision
+*.p12
+*.cer
+
+# Xcode user files
+*.xcuserstate
+xcuserdata/
+
+# Logs
+*.log
