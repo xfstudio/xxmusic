@@ -113,7 +113,7 @@ can_archive_ios_with_xcode() {
 }
 
 build_ios_with_xcode() {
-  cp "$ROOT_DIR/shared/index.html" "$ROOT_DIR/ios/Resources/index.html"
+cp "$ROOT_DIR/shared/index.html" "$ROOT_DIR/ios/Resources/index.html"
   /usr/bin/xcodebuild archive \
     -project "$ROOT_DIR/ios/XiaoXiaoMusic.xcodeproj" \
     -scheme XiaoXiaoMusic \
@@ -170,6 +170,7 @@ build_ios_manually() {
   cp -R "$ROOT_DIR/dist/ios/笑笑音乐-ios.app" "$app"
   cp "$IOS_PROFILE_PATH" "$app/embedded.mobileprovision"
   stamp_manual_ios_info_plist "$app/Info.plist"
+  /usr/bin/xattr -cr "$app"
   /usr/bin/security cms -D -i "$IOS_PROFILE_PATH" > "$profile_plist"
   /usr/libexec/PlistBuddy -x -c "Print :Entitlements" "$profile_plist" > "$entitlements"
   chmod 600 "$profile_plist" "$entitlements"
@@ -185,6 +186,7 @@ build_ios_manually() {
 
 "$ROOT_DIR/macos/build_macos.sh"
 cp "$MAC_PROFILE_PATH" "$MAC_APP/Contents/embedded.provisionprofile"
+/usr/bin/xattr -cr "$MAC_APP"
 /usr/bin/codesign --force --deep \
   "${CODESIGN_KEYCHAIN_ARGS[@]}" \
   --sign "$MAC_APP_IDENTITY" \
