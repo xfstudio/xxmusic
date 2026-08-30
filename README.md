@@ -25,7 +25,7 @@
 
 | 平台 | 入口 | 产物 |
 | --- | --- | --- |
-| Android | `android/` | `dist/android/xiaoxiao-music.apk` |
+| Android | `android/` | `dist/android/xiaoxiao-music.apk` / `dist/google-play/xiaoxiao-music.aab` |
 | macOS | `macos/` | `dist/macos/笑笑音乐.app.zip` |
 | iOS | `ios/` | `dist/ios/xiaoxiao-music-ios-unsigned.ipa` |
 
@@ -96,6 +96,25 @@ dist/app-store/xiaoxiao-music-macos-app-store.pkg
 ```
 
 这些产物用于上传 App Store Connect，不作为 GitHub Release 附件发布。
+
+## Google Play 打包
+
+Google Play 上传材料只应保存在本机，不要提交到 GitHub。新应用优先使用 Android App Bundle。
+
+```bash
+XXMUSIC_ANDROID_STORE_PASS='Your Android keystore password' \
+XXMUSIC_ANDROID_KEY_PASS='Your Android key password' \
+./android/build_google_play_bundle.sh
+```
+
+输出文件：
+
+```text
+dist/google-play/xiaoxiao-music.aab
+dist/google-play/xiaoxiao-music.apks
+```
+
+Google Play 提交资料草案见 [docs/google-play-submission.md](./docs/google-play-submission.md)。
 
 ## 数据与存储
 
