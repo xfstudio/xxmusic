@@ -72,6 +72,28 @@ dist/ios/xiaoxiao-music-ios-unsigned.ipa
 
 未签名 IPA 不能直接安装到真机。用于真机测试、TestFlight 或 App Store 分发时，需要在 Xcode 中配置 Apple Developer Team、Bundle ID、Provisioning Profile 后重新签名。
 
+## App Store 打包
+
+App Store 签名材料只应保存在本机，不要提交到 GitHub。脚本会优先使用 Xcode 标准归档导出；如果本机缺少完整 iOS 平台组件，会退回到直编 iOS App 后手工嵌入描述文件并签名。
+
+```bash
+XXMUSIC_IOS_TEAM_ID=YOUR_TEAM_ID \
+XXMUSIC_IOS_PROFILE='Your iOS App Store Profile Name' \
+XXMUSIC_IOS_PROFILE_PATH=/path/to/ios.mobileprovision \
+XXMUSIC_MAC_PROFILE_PATH=/path/to/macos.provisionprofile \
+XXMUSIC_KEYCHAIN_PATH=/path/to/signing.keychain-db \
+./scripts/build_app_store_packages.sh
+```
+
+输出文件：
+
+```text
+dist/app-store/xiaoxiao-music-ios-app-store.ipa
+dist/app-store/xiaoxiao-music-macos-app-store.pkg
+```
+
+这些产物用于上传 App Store Connect，不作为 GitHub Release 附件发布。
+
 ## 数据与存储
 
 - 歌单、设置、下载标记、歌词缓存使用浏览器本地存储。
@@ -88,7 +110,7 @@ git tag v1.3.5
 git push origin main --tags
 ```
 
-工作流会上传 Android APK、macOS App zip 和 iOS 未签名 IPA。Release 文案可使用 [RELEASE.md](./RELEASE.md)。
+工作流会上传 Android APK、macOS App zip 和 iOS 未签名 IPA。App Store 签名包包含本地描述文件，应只在本机生成并上传给 Apple。Release 文案可使用 [RELEASE.md](./RELEASE.md)。
 
 ## 许可证
 

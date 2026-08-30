@@ -253,7 +253,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoxiao.music;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xfstudio.xxmusic;
 				PRODUCT_MODULE_NAME = XiaoXiaoMusic;
 				PRODUCT_NAME = XiaoXiaoMusic;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -273,7 +273,7 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoxiao.music;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xfstudio.xxmusic;
 				PRODUCT_MODULE_NAME = XiaoXiaoMusic;
 				PRODUCT_NAME = XiaoXiaoMusic;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

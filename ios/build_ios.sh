@@ -43,7 +43,7 @@ Icon-App-1024x1024@1x.png:1024
 ICONS
 
 /usr/bin/perl \
-  -pe 's/\$\(EXECUTABLE_NAME\)/XiaoXiaoMusic/g; s/\$\(PRODUCT_BUNDLE_IDENTIFIER\)/com.xiaoxiao.music/g' \
+  -pe 's/\$\(EXECUTABLE_NAME\)/XiaoXiaoMusic/g; s/\$\(PRODUCT_BUNDLE_IDENTIFIER\)/com.xfstudio.xxmusic/g' \
   "$IOS_DIR/Info.plist" > "$APP_OUT/Info.plist"
 cp "$RESOURCE_DIR/index.html" "$APP_OUT/index.html"
 cp "$ICON_DIR"/Icon-App-*.png "$APP_OUT/"

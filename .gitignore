@@ -16,8 +16,14 @@ ios/Assets.xcassets/AppIcon.appiconset/*.png
 *.jks
 *.keystore
 *.mobileprovision
+*.provisionprofile
 *.p12
 *.cer
+*.csr
+*.key
+*.keychain
+*.keychain-db
+ExportOptions.plist
 
 # Xcode user files
 *.xcuserstate

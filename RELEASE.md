@@ -32,4 +32,6 @@
 
 iOS 产物未签名，不能直接安装到真机。真机测试、TestFlight 或 App Store 分发需要使用 Apple Developer Team 和有效 Provisioning Profile 重新签名。
 
+App Store Connect 上传包通过本机 `scripts/build_app_store_packages.sh` 生成，不作为 GitHub Release 附件发布，避免把本机描述文件随公开产物分发。
+
 本项目仅用于个人学习、研究和自用整理。搜索、播放、下载和歌词数据来自第三方网络服务，请遵守所在地法律法规、第三方服务条款和音乐版权要求。
