@@ -419,13 +419,11 @@
       height: 64px;
       overflow: hidden;
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .playlist-summary .title {
-      flex: 0 1 auto;
-      max-width: 42%;
       line-height: 18px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -433,9 +431,7 @@
     }
 
     .playlist-summary .meta {
-      flex: 1 1 auto;
-      min-width: 64px;
-      margin-top: 0;
+      margin-top: 1px;
       line-height: 17px;
       font-size: 12px;
       overflow: hidden;
@@ -444,11 +440,11 @@
     }
 
     .playlist-summary .badges {
-      flex: 0 1 auto;
-      margin-top: 0;
+      margin-top: 3px;
       flex-wrap: nowrap;
       overflow: hidden;
       gap: 4px;
+      min-height: 18px;
       max-height: 18px;
     }
 
@@ -596,25 +592,36 @@
     }
 
     .now-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: start;
-      gap: 12px;
       margin-bottom: 8px;
     }
 
+    .now-copy {
+      min-width: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
     .now-title {
+      flex: 0 1 auto;
+      max-width: 42%;
       font-weight: 720;
       font-size: 15px;
       min-height: 21px;
-      word-break: break-word;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .now-meta {
+      flex: 1 1 auto;
+      min-width: 70px;
       color: var(--muted);
       font-size: 13px;
       min-height: 19px;
-      word-break: break-word;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .player-actions {
@@ -736,8 +743,6 @@
     }
 
     body.minimal-mode .now-line {
-      display: grid;
-      grid-template-columns: 1fr;
       margin-bottom: 8px;
     }
 
@@ -787,6 +792,12 @@
       overflow: auto;
       border: 1px solid var(--line);
       border-radius: 8px;
+    }
+
+    .queue-mode {
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13px;
     }
 
     .queue-item {
@@ -979,11 +990,6 @@
 
       .playlist-summary {
         height: 58px;
-        gap: 6px;
-      }
-
-      .playlist-summary .title {
-        max-width: 44%;
       }
 
       .playlist-actions {
@@ -1036,6 +1042,7 @@
         max-width: 100%;
         width: 100%;
       }
+
     }
   </style>
 </head>
@@ -1046,7 +1053,7 @@
         <div id="nowCover" class="now-cover">♪</div>
         <div class="player-main">
           <div class="now-line">
-            <div>
+            <div class="now-copy">
               <div id="nowTitle" class="now-title">未播放</div>
               <div id="nowMeta" class="now-meta">队列为空</div>
             </div>
@@ -1177,6 +1184,7 @@
       </div>
     </div>
     <div class="dialog-body">
+      <div id="queueModeText" class="queue-mode">播放模式：顺序播放</div>
       <div id="queueList" class="queue-list"></div>
     </div>
   </dialog>
@@ -1209,6 +1217,7 @@
       settings: 'xiaoxiao.settings'
     };
     const MIN_DOWNLOAD_BYTES = 200 * 1024;
+    const PLAY_MODES = ['sequence', 'loop', 'shuffle'];
 
     const library = loadLibrary();
     const settings = loadSettings();
@@ -1224,7 +1233,7 @@
       probeCache: {},
       queue: [],
       queueIndex: -1,
-      queueLoop: Boolean(settings.queueLoop),
+      playMode: sanitizePlayMode(settings.playMode || (settings.queueLoop ? 'loop' : 'sequence')),
       currentSong: null,
       lyricsEnabled: settings.lyricsEnabled !== false,
       minimalMode: Boolean(settings.minimalMode),
@@ -1285,6 +1294,7 @@
       queueDialog: document.getElementById('queueDialog'),
       queueList: document.getElementById('queueList'),
       closeQueueButton: document.getElementById('closeQueueButton'),
+      queueModeText: document.getElementById('queueModeText'),
       shareDialog: document.getElementById('shareDialog'),
       shareQr: document.getElementById('shareQr'),
       shareText: document.getElementById('shareText'),
@@ -1344,7 +1354,7 @@
     els.previousButton.addEventListener('click', previousTrack);
     els.nextButton.addEventListener('click', () => nextTrack(true));
     els.queueViewButton.addEventListener('click', showQueue);
-    els.loopButton.addEventListener('click', toggleQueueLoop);
+    els.loopButton.addEventListener('click', cyclePlayMode);
     els.lyricsToggleButton.addEventListener('click', toggleLyrics);
     els.rematchLyricsButton.addEventListener('click', () => {
       if (!state.currentSong) {
@@ -1459,10 +1469,10 @@
     }
 
     async function playSong(song) {
-      await playFromList([song], 0, false);
+      await playFromList([song], 0, 'sequence');
     }
 
-    async function playFromList(songs, index, loop) {
+    async function playFromList(songs, index, playMode) {
       const playable = songs.filter(song => song && !song.error && song.musicRid);
       if (!playable.length) {
         setStatus('没有可播放的歌曲');
@@ -1470,7 +1480,7 @@
       }
       state.queue = playable.map(copySong);
       state.queueIndex = Math.min(Math.max(index || 0, 0), state.queue.length - 1);
-      state.queueLoop = Boolean(loop);
+      state.playMode = sanitizePlayMode(playMode === undefined ? state.playMode : playMode);
       saveSettings();
       render();
       await playQueueIndex(state.queueIndex);
@@ -1505,13 +1515,9 @@
         setStatus('队列为空');
         return;
       }
-      const nextIndex = state.queueIndex + 1;
-      if (nextIndex < state.queue.length) {
+      const nextIndex = nextQueueIndex();
+      if (nextIndex !== null) {
         await playQueueIndex(nextIndex);
-        return;
-      }
-      if (state.queueLoop) {
-        await playQueueIndex(0);
         return;
       }
       if (manual) setStatus('已经是最后一首');
@@ -1522,12 +1528,9 @@
         setStatus('队列为空');
         return;
       }
-      if (state.queueIndex > 0) {
-        await playQueueIndex(state.queueIndex - 1);
-        return;
-      }
-      if (state.queueLoop) {
-        await playQueueIndex(state.queue.length - 1);
+      const previousIndex = previousQueueIndex();
+      if (previousIndex !== null) {
+        await playQueueIndex(previousIndex);
         return;
       }
       setStatus('已经是第一首');
@@ -1561,12 +1564,12 @@
         setStatus('请先勾选歌曲');
         return;
       }
-      playFromList(songs, 0, true).catch(error => setStatus(error.message || '播放失败'));
+      playFromList(songs, 0, 'loop').catch(error => setStatus(error.message || '播放失败'));
     }
 
     function playActivePlaylist() {
       const tracks = activePlaylist().tracks;
-      playFromList(tracks, 0, state.queueLoop).catch(error => setStatus(error.message || '播放失败'));
+      playFromList(tracks, 0, state.playMode).catch(error => setStatus(error.message || '播放失败'));
     }
 
     function queueActivePlaylist() {
@@ -1574,11 +1577,36 @@
       addSongsToQueue(tracks, `已加入队列 ${tracks.length} 首`);
     }
 
-    function toggleQueueLoop() {
-      state.queueLoop = !state.queueLoop;
+    function cyclePlayMode() {
+      const currentIndex = PLAY_MODES.indexOf(state.playMode);
+      state.playMode = PLAY_MODES[(currentIndex + 1) % PLAY_MODES.length] || 'sequence';
       saveSettings();
       render();
-      setStatus(state.queueLoop ? '队列循环已开启' : '队列循环已关闭');
+      setStatus(`播放模式：${playModeLabel()}`);
+    }
+
+    function nextQueueIndex() {
+      if (!state.queue.length) return null;
+      if (state.playMode === 'shuffle') return randomQueueIndex();
+      const nextIndex = state.queueIndex + 1;
+      if (nextIndex < state.queue.length) return nextIndex;
+      return state.playMode === 'loop' ? 0 : null;
+    }
+
+    function previousQueueIndex() {
+      if (!state.queue.length) return null;
+      if (state.playMode === 'shuffle') return randomQueueIndex();
+      if (state.queueIndex > 0) return state.queueIndex - 1;
+      return state.playMode === 'loop' ? state.queue.length - 1 : null;
+    }
+
+    function randomQueueIndex() {
+      if (state.queue.length <= 1) return state.queue.length ? 0 : null;
+      let nextIndex = state.queueIndex;
+      while (nextIndex === state.queueIndex) {
+        nextIndex = Math.floor(Math.random() * state.queue.length);
+      }
+      return nextIndex;
     }
 
     function toggleLyrics() {
@@ -1970,8 +1998,10 @@
       els.previousButton.disabled = state.queue.length === 0;
       els.nextButton.disabled = state.queue.length === 0;
       els.queueViewButton.classList.toggle('active', state.queue.length > 0);
-      els.loopButton.textContent = state.queueLoop ? '循环开' : '循环关';
-      els.loopButton.classList.toggle('active', state.queueLoop);
+      els.loopButton.textContent = playModeLabel();
+      els.loopButton.dataset.icon = playModeIcon();
+      els.loopButton.title = `播放模式：${playModeLabel()}`;
+      els.loopButton.classList.toggle('active', state.playMode !== 'sequence');
       els.lyricsToggleButton.textContent = state.lyricsEnabled ? '逐字词开' : '逐字词关';
       els.lyricsToggleButton.classList.toggle('active', state.lyricsEnabled);
       els.rematchLyricsButton.disabled = !state.currentSong;
@@ -2080,7 +2110,7 @@
           play.textContent = '播放';
           play.addEventListener('click', () => {
             const list = mode === 'playlist' ? activePlaylist().tracks : [song];
-            playFromList(list, mode === 'playlist' ? index : 0, false).catch(error => setStatus(error.message || '播放失败'));
+            playFromList(list, mode === 'playlist' ? index : 0, mode === 'playlist' ? state.playMode : 'sequence').catch(error => setStatus(error.message || '播放失败'));
           });
           actions.appendChild(play);
 
@@ -2141,7 +2171,7 @@
       const actions = document.createElement('div');
       actions.className = 'playlist-actions';
       actions.append(
-        smallPlaylistButton('播放', '播放', () => playFromList(activePlaylist().tracks, index, false).catch(error => setStatus(error.message || '播放失败'))),
+        smallPlaylistButton('播放', '播放', () => playFromList(activePlaylist().tracks, index, state.playMode).catch(error => setStatus(error.message || '播放失败'))),
         smallPlaylistButton('入队', '加入播放队列', () => addSongsToQueue([song], `已加入队列：${song.title}`))
       );
 
@@ -2225,6 +2255,7 @@
 
     function renderQueueList() {
       els.queueList.innerHTML = '';
+      els.queueModeText.textContent = `播放模式：${playModeLabel()}`;
       if (!state.queue.length) {
         els.queueList.innerHTML = '<div class="empty">播放队列为空。</div>';
         return;
@@ -2267,10 +2298,30 @@
 
     function queueTextSummary() {
       if (!state.queue.length) return '播放队列为空。';
-      return state.queue.map((song, index) => {
+      return [`播放模式：${playModeLabel()}`].concat(state.queue.map((song, index) => {
         const marker = index === state.queueIndex ? '正在播放' : `${index + 1}`;
         return `${marker}. ${song.title} - ${song.artist || '未知歌手'}`;
-      }).join('\n');
+      })).join('\n');
+    }
+
+    function sanitizePlayMode(value) {
+      if (typeof value === 'boolean') return value ? 'loop' : 'sequence';
+      const mode = String(value || '').toLowerCase();
+      return PLAY_MODES.includes(mode) ? mode : 'sequence';
+    }
+
+    function playModeLabel(mode) {
+      const value = sanitizePlayMode(mode || state.playMode);
+      if (value === 'loop') return '循环播放';
+      if (value === 'shuffle') return '随机播放';
+      return '顺序播放';
+    }
+
+    function playModeIcon(mode) {
+      const value = sanitizePlayMode(mode || state.playMode);
+      if (value === 'loop') return '↻';
+      if (value === 'shuffle') return '⇄';
+      return '→';
     }
 
     function appendBadge(container, text, tone) {
@@ -3477,7 +3528,8 @@
 
     function saveSettings() {
       localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify({
-        queueLoop: state.queueLoop,
+        playMode: state.playMode,
+        queueLoop: state.playMode === 'loop',
         lyricsEnabled: state.lyricsEnabled,
         minimalMode: state.minimalMode,
         playerDock: state.playerDock

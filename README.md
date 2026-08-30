@@ -84,7 +84,7 @@ dist/ios/xiaoxiao-music-ios-unsigned.ipa
 创建 tag 后可以触发 GitHub Actions 自动构建 release：
 
 ```bash
-git tag v1.3.4
+git tag v1.3.5
 git push origin main --tags
 ```
 
