@@ -237,6 +237,24 @@ def review_detail_payload(version_id: str, email: str, phone: str) -> dict[str, 
     }
 
 
+def review_detail_demo_not_required_payload(detail_id: str) -> dict[str, Any]:
+    return {
+        "data": {
+            "type": "appStoreReviewDetails",
+            "id": detail_id,
+            "attributes": {
+                "demoAccountName": None,
+                "demoAccountPassword": None,
+                "demoAccountRequired": False,
+                "notes": (
+                    "No sign-in or demo account is required. Open the app and search a music keyword "
+                    "to review search, playback, playlist, lyrics, queue, and share features."
+                ),
+            },
+        }
+    }
+
+
 def upsert_review_detail(client: AscClient, version_id: str, email: str, phone: str) -> None:
     version = client.get(f"/appStoreVersions/{version_id}?include=appStoreReviewDetail")
     detail_ref = version["data"].get("relationships", {}).get("appStoreReviewDetail", {}).get("data")
@@ -249,6 +267,19 @@ def upsert_review_detail(client: AscClient, version_id: str, email: str, phone: 
         return
     client.post("/appStoreReviewDetails", review_detail_payload(version_id, email, phone))
     print(f"review detail: created {version_id}")
+
+
+def update_existing_review_detail_without_contact(client: AscClient, version_id: str) -> bool:
+    version = client.get(f"/appStoreVersions/{version_id}?include=appStoreReviewDetail")
+    detail_ref = version["data"].get("relationships", {}).get("appStoreReviewDetail", {}).get("data")
+    if not detail_ref or not detail_ref.get("id"):
+        return False
+    client.patch(
+        f"/appStoreReviewDetails/{detail_ref['id']}",
+        review_detail_demo_not_required_payload(detail_ref["id"]),
+    )
+    print(f"review detail: updated demo flag {version_id}")
+    return True
 
 
 def get_or_create_screenshot_set(client: AscClient, localization_id: str, display_type: str) -> str:
@@ -498,7 +529,10 @@ def main() -> int:
         upsert_review_detail(client, args.ios_version_id, args.review_email, args.review_phone)
         upsert_review_detail(client, args.mac_version_id, args.review_email, args.review_phone)
     else:
-        print("review detail: skipped because review phone is missing")
+        ios_updated = update_existing_review_detail_without_contact(client, args.ios_version_id)
+        mac_updated = update_existing_review_detail_without_contact(client, args.mac_version_id)
+        if not (ios_updated and mac_updated):
+            print("review detail: skipped because review phone is missing")
     if args.set_price:
         set_free_price(client, args.app_id, "USA")
 

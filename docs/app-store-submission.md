@@ -16,7 +16,7 @@
 - 支持 URL：https://github.com/xfstudio/xxmusic/issues
 - 隐私政策 URL：https://github.com/xfstudio/xxmusic/blob/main/PRIVACY.md
 
-## 2026-08-30 提交准备状态
+## 2026-08-30 提交状态
 
 - iOS 构建：build 10 已上传并通过 App Store Connect 处理。
 - macOS 构建：build 10 已上传并通过 App Store Connect 处理。
@@ -27,8 +27,11 @@
 - 构建加密声明：已设置为不使用非豁免加密。
 - 定价：已创建免费价格日程。
 - 截图：已上传 iPhone 6.5、iPad Pro 12.9 和 macOS 桌面截图，后台处理状态为 COMPLETE。
-- 审核联系资料：邮箱已由账号操作人员提供；App Store Connect 还要求提供带国家码的联系电话，未写入仓库。
-- 隐私数据用途：用户声明为无；公开 App Store Connect API 不提供该项写入接口，需要在 App Store Connect 网页端发布隐私问卷。
+- 审核联系资料：邮箱和带国家码的联系电话已在 App Store Connect 中设置；未写入仓库。
+- 演示账号：已设置为不需要。
+- 隐私数据用途：用户声明为无；审核提交已通过 App Store Connect 校验。
+- iOS 版本 1.3.5：已提交审核，当前状态为 WAITING_FOR_REVIEW。
+- macOS 版本 1.3.5：已提交审核，当前状态为 WAITING_FOR_REVIEW。
 
 ## 截图资源
 
