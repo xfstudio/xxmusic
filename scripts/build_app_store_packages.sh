@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+ICON_SOURCE="$ROOT_DIR/assets/app-icon.png"
 SIGNING_DIR="${XXMUSIC_SIGNING_DIR:-$HOME/.local/share/xiaoxiao-music/signing}"
 OUT_DIR="$ROOT_DIR/dist/app-store"
 MAC_APP="$ROOT_DIR/dist/macos/笑笑音乐.app"
@@ -42,6 +43,11 @@ need_env() {
 need_env "$IOS_TEAM_ID" XXMUSIC_IOS_TEAM_ID
 need_env "$IOS_PROFILE" XXMUSIC_IOS_PROFILE
 need_env "$MAC_PROFILE_PATH" XXMUSIC_MAC_PROFILE_PATH
+
+if [[ ! -f "$ICON_SOURCE" ]]; then
+  echo "App icon source is missing at $ICON_SOURCE" >&2
+  exit 2
+fi
 
 mkdir -p "$OUT_DIR" "$SIGNING_DIR"
 

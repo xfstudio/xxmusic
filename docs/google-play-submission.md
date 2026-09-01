@@ -31,7 +31,7 @@ Google Play Console 要求账号所有者在 Android 移动设备上打开 Googl
 - 默认语言：中文（简体）
 - 包名：`com.xiaoxiao.music`
 - 版本号：`1.3.5`
-- 构建号：`10`
+- 构建号：`11`
 - 最低 Android 版本：Android 6.0 / API 23
 - 目标 Android 版本：Android 16 / API 36
 - 定价：免费

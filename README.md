@@ -36,7 +36,7 @@
 ├── shared/                 # 三端共用界面与业务逻辑
 │   └── index.html
 ├── android/                # Android WebView 外壳与构建脚本
-├── macos/                  # macOS WKWebView 外壳、图标生成器与构建脚本
+├── macos/                  # macOS WKWebView 外壳、图标构建脚本
 ├── ios/                    # iOS WKWebView 外壳、Xcode 工程与构建脚本
 ├── .github/workflows/      # GitHub Release 自动构建工作流
 ├── CHANGELOG.md

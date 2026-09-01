@@ -6,20 +6,28 @@
   <title>笑笑音乐</title>
   <style>
     :root {
-      color-scheme: light;
-      --bg: #f6f7f4;
-      --panel: #ffffff;
-      --panel-soft: #eef3ef;
-      --ink: #18211c;
-      --muted: #627067;
-      --line: #d7ded7;
-      --accent: #0b7f74;
-      --accent-strong: #075f57;
-      --ok: #1f7a4d;
-      --warn: #b26c1f;
-      --danger: #b53b3b;
-      --note: #f3c74f;
-      --shadow: 0 12px 28px rgba(30, 45, 37, 0.08);
+      color-scheme: dark;
+      --bg: #090d12;
+      --panel: #131a22;
+      --panel-soft: #1c252e;
+      --field: #0e141b;
+      --field-hover: #17212a;
+      --ink: #f7f3f2;
+      --muted: #9aa7af;
+      --line: #34404b;
+      --accent: #df3154;
+      --accent-strong: #ff5a76;
+      --ok: #35c8bd;
+      --warn: #f1b84b;
+      --danger: #ff6b78;
+      --note: #f0bd58;
+      --active-bg: #321925;
+      --current-bg: #162e31;
+      --error-bg: #321b23;
+      --badge-bg: #1a242c;
+      --cover-start: #4a202f;
+      --cover-end: #0d4b53;
+      --shadow: 0 14px 34px rgba(0, 0, 0, .34);
     }
 
     * {
@@ -45,7 +53,7 @@
     button {
       border: 1px solid var(--line);
       border-radius: 7px;
-      background: #fff;
+      background: var(--field);
       color: var(--ink);
       min-height: 36px;
       padding: 0 12px;
@@ -54,8 +62,8 @@
     }
 
     button:hover {
-      border-color: #9fb5ad;
-      background: #f7faf8;
+      border-color: #667682;
+      background: var(--field-hover);
     }
 
     button.primary {
@@ -76,7 +84,7 @@
     button.active {
       border-color: var(--accent);
       color: var(--accent-strong);
-      background: #edf8f6;
+      background: var(--active-bg);
     }
 
     .icon-button {
@@ -120,7 +128,7 @@
     header {
       padding: 18px max(18px, env(safe-area-inset-left)) 12px;
       border-bottom: 1px solid var(--line);
-      background: rgba(255, 255, 255, .86);
+      background: rgba(9, 13, 18, .90);
       backdrop-filter: blur(18px);
       position: relative;
       z-index: 5;
@@ -154,13 +162,13 @@
       padding: 5px 9px;
       border: 1px solid var(--line);
       border-radius: 999px;
-      background: #fff;
+      background: var(--panel);
     }
 
     .search-band {
       padding: 16px max(18px, env(safe-area-inset-left));
       border-bottom: 1px solid var(--line);
-      background: #fbfcfa;
+      background: var(--field);
     }
 
     .search-inner {
@@ -189,7 +197,7 @@
       border-radius: 8px;
       padding: 11px 12px;
       color: var(--ink);
-      background: #fff;
+      background: var(--field);
       outline: none;
     }
 
@@ -197,7 +205,7 @@
     input:focus,
     select:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(11, 127, 116, .14);
+      box-shadow: 0 0 0 3px rgba(223, 49, 84, .22);
     }
 
     .controls {
@@ -212,7 +220,7 @@
       min-height: 36px;
       border: 1px solid var(--line);
       border-radius: 7px;
-      background: #fff;
+      background: var(--field);
       padding: 0 10px;
       outline: none;
       width: 100%;
@@ -271,7 +279,7 @@
       gap: 8px;
       padding: 10px 14px;
       border-bottom: 1px solid var(--line);
-      background: #fbfcfa;
+      background: var(--field);
     }
 
     .playlist-tools select,
@@ -279,7 +287,7 @@
       min-height: 36px;
       border: 1px solid var(--line);
       border-radius: 7px;
-      background: #fff;
+      background: var(--field);
       padding: 0 10px;
       outline: none;
       min-width: 0;
@@ -311,11 +319,11 @@
     }
 
     .item.current {
-      background: #f0faf5;
+      background: var(--current-bg);
     }
 
     .item.error {
-      background: #fff8f8;
+      background: var(--error-bg);
     }
 
     .item:last-child {
@@ -331,7 +339,7 @@
       height: 58px;
       border-radius: 8px;
       border: 1px solid var(--line);
-      background: linear-gradient(135deg, #fff8d8, #e5f5f2);
+      background: linear-gradient(135deg, var(--cover-start), var(--cover-end));
       color: var(--accent-strong);
       display: grid;
       place-items: center;
@@ -383,9 +391,9 @@
     }
 
     .badge {
-      border: 1px solid #ccd7d1;
-      background: #f9fbfa;
-      color: #40534b;
+      border: 1px solid var(--line);
+      background: var(--badge-bg);
+      color: #c7d1d8;
       border-radius: 999px;
       padding: 2px 7px;
       font-size: 12px;
@@ -393,14 +401,14 @@
 
     .badge.ok {
       color: var(--ok);
-      border-color: rgba(31, 122, 77, .32);
-      background: #f0faf5;
+      border-color: rgba(53, 200, 189, .38);
+      background: #12312f;
     }
 
     .badge.warn {
       color: var(--warn);
-      border-color: rgba(178, 108, 31, .32);
-      background: #fff7ed;
+      border-color: rgba(241, 184, 75, .38);
+      background: #382b1a;
     }
 
     .actions {
@@ -491,7 +499,7 @@
       margin-left: auto;
       border: 1px solid var(--line);
       border-radius: 7px;
-      background: #fff;
+      background: var(--field);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -505,7 +513,7 @@
     .song-menu[open] > summary {
       border-color: var(--accent);
       color: var(--accent-strong);
-      background: #edf8f6;
+      background: var(--active-bg);
     }
 
     .song-menu-panel {
@@ -513,7 +521,7 @@
       padding: 9px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fbfcfa;
+      background: var(--field);
     }
 
     .song-detail {
@@ -545,7 +553,7 @@
       padding: 10px max(18px, env(safe-area-inset-left)) 12px;
       min-height: 44px;
       border-bottom: 1px solid var(--line);
-      background: #fff;
+      background: var(--panel);
       text-align: left;
       position: sticky;
       top: 0;
@@ -571,7 +579,7 @@
       height: 78px;
       border-radius: 8px;
       border: 1px solid var(--line);
-      background: linear-gradient(135deg, #fff1ac, #dcefea);
+      background: linear-gradient(135deg, var(--cover-start), var(--cover-end));
       color: var(--accent-strong);
       display: grid;
       place-items: center;
@@ -666,7 +674,7 @@
       min-height: 78px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fbfcfa;
+      background: var(--field);
       padding: 8px 12px;
       overflow: hidden;
     }
@@ -696,7 +704,7 @@
     }
 
     .lyric-word.active {
-      background: rgba(243, 199, 79, .38);
+      background: rgba(240, 189, 88, .28);
       border-radius: 4px;
     }
 
@@ -710,7 +718,7 @@
       align-items: center;
       justify-content: center;
       border-bottom: 0;
-      background: linear-gradient(180deg, #fbfcfa, #eef3ef);
+      background: linear-gradient(180deg, #090d12, #1a232c);
       position: static;
     }
 
@@ -723,10 +731,10 @@
       z-index: 20;
       margin: 0;
       padding: 14px;
-      border: 1px solid rgba(215, 222, 215, .96);
+      border: 1px solid rgba(52, 64, 75, .96);
       border-radius: 8px;
-      background: rgba(255, 255, 255, .94);
-      box-shadow: 0 16px 48px rgba(30, 45, 37, .16);
+      background: rgba(19, 26, 34, .96);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .46);
       backdrop-filter: blur(18px);
       cursor: grab;
       touch-action: none;
@@ -774,7 +782,7 @@
     }
 
     dialog::backdrop {
-      background: rgba(24, 33, 28, .35);
+      background: rgba(0, 0, 0, .68);
     }
 
     .dialog-body {
@@ -814,7 +822,7 @@
     }
 
     .queue-item.current {
-      background: #f0faf5;
+      background: var(--current-bg);
     }
 
     .queue-index {
@@ -828,7 +836,7 @@
       height: 48px;
       border-radius: 7px;
       border: 1px solid var(--line);
-      background: linear-gradient(135deg, #fff8d8, #e5f5f2);
+      background: linear-gradient(135deg, var(--cover-start), var(--cover-end));
       color: var(--accent-strong);
       display: grid;
       place-items: center;
@@ -888,7 +896,7 @@
       height: 220px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: var(--field);
     }
 
     .share-copy {
@@ -3237,7 +3245,7 @@
       if (scale < 1) throw new Error('二维码内容过多，可复制内容分享。');
       const drawSize = scale * (moduleCount + quiet * 2);
       const offset = Math.floor((canvas.width - drawSize) / 2) + quiet * scale;
-      ctx.fillStyle = '#18211c';
+      ctx.fillStyle = '#121820';
       matrix.forEach((row, y) => {
         row.forEach((dark, x) => {
           if (dark) ctx.fillRect(offset + x * scale, offset + y * scale, scale, scale);
@@ -3249,7 +3257,7 @@
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#627067';
+      ctx.fillStyle = '#7f8d97';
       ctx.font = '12px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('内容过多', canvas.width / 2, canvas.height / 2);

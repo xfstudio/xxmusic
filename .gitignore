@@ -9,9 +9,6 @@ DerivedData/
 android/assets/index.html
 ios/Resources/index.html
 
-# Generated iOS icons
-ios/Assets.xcassets/AppIcon.appiconset/*.png
-
 # Local signing material
 *.jks
 *.keystore

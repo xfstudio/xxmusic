@@ -33,6 +33,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         )
         window.center()
         window.title = "笑笑音乐"
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = NSColor(red: 9 / 255, green: 13 / 255, blue: 18 / 255, alpha: 1)
         window.minSize = regularMinimumSize
         window.contentView = webView
         window.makeKeyAndOrderFront(nil)

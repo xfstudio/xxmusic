@@ -5,6 +5,7 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 ANDROID_DIR="$ROOT_DIR/android"
 BUILD_DIR="$ROOT_DIR/dist/android-bundle-build"
 OUT_DIR="$ROOT_DIR/dist/google-play"
+ICON_SOURCE="$ROOT_DIR/assets/app-icon.png"
 APP_ID="${XXMUSIC_ANDROID_APP_ID:-com.xiaoxiao.music}"
 ANDROID_API="${XXMUSIC_ANDROID_API:-36}"
 
@@ -48,8 +49,15 @@ if [[ -z "$STORE_PASS" ]]; then
   exit 2
 fi
 
+if [[ ! -f "$ICON_SOURCE" ]]; then
+  echo "App icon source is missing at $ICON_SOURCE" >&2
+  exit 2
+fi
+
 rm -rf "$BUILD_DIR"
-mkdir -p "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$BUILD_DIR/module/manifest" "$BUILD_DIR/module/dex" "$OUT_DIR"
+mkdir -p "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$BUILD_DIR/module/manifest" "$BUILD_DIR/module/dex" "$OUT_DIR/graphics"
+
+/usr/bin/sips -s format png -z 512 512 "$ICON_SOURCE" --out "$OUT_DIR/graphics/icon-512.png" >/dev/null
 
 cp "$ROOT_DIR/shared/index.html" "$ANDROID_DIR/assets/index.html"
 

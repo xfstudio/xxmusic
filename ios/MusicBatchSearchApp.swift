@@ -32,7 +32,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, WKScriptMessageHand
         webView.scrollView.contentInsetAdjustmentBehavior = .never
 
         let viewController = UIViewController()
-        viewController.view.backgroundColor = UIColor(red: 0.965, green: 0.969, blue: 0.957, alpha: 1)
+        viewController.overrideUserInterfaceStyle = .dark
+        viewController.view.backgroundColor = UIColor(red: 9 / 255, green: 13 / 255, blue: 18 / 255, alpha: 1)
         viewController.view.addSubview(webView)
         webView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([

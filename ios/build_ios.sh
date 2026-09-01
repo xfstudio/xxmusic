@@ -7,6 +7,7 @@ BUILD_DIR="$ROOT_DIR/dist/ios-build"
 OUT_DIR="$ROOT_DIR/dist/ios"
 RESOURCE_DIR="$IOS_DIR/Resources"
 ICON_DIR="$IOS_DIR/Assets.xcassets/AppIcon.appiconset"
+ICON_SOURCE="$ROOT_DIR/assets/app-icon.png"
 APP_OUT="$OUT_DIR/笑笑音乐-ios.app"
 EXECUTABLE="$APP_OUT/XiaoXiaoMusic"
 IPA_OUT="$OUT_DIR/xiaoxiao-music-ios-unsigned.ipa"
@@ -31,11 +32,14 @@ align_ios_runtime_match() {
 rm -rf "$BUILD_DIR" "$OUT_DIR"
 mkdir -p "$BUILD_DIR" "$OUT_DIR" "$RESOURCE_DIR" "$ICON_DIR" "$APP_OUT"
 
+if [[ ! -f "$ICON_SOURCE" ]]; then
+  echo "App icon source is missing at $ICON_SOURCE" >&2
+  exit 2
+fi
+
 cp "$ROOT_DIR/shared/index.html" "$RESOURCE_DIR/index.html"
 
-SOURCE_ICONSET="$BUILD_DIR/XiaoXiaoMusic.iconset"
-/usr/bin/swift "$ROOT_DIR/macos/IconGenerator.swift" "$SOURCE_ICONSET"
-SOURCE_ICON="$SOURCE_ICONSET/icon_512x512@2x.png"
+SOURCE_ICON="$ICON_SOURCE"
 ASSET_OUT="$BUILD_DIR/asset-output"
 ASSET_INFO="$BUILD_DIR/asset-info.plist"
 
